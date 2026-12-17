@@ -73,6 +73,29 @@ s = (app / 'src/piano/pianoMenuMain.ts').read_text(encoding='utf-8')
 edit('src/knittingState.ts', 'export const KNITTING_TARGET_SECONDS = 90 * 60;', 'export const KNITTING_TARGET_SECONDS = 15 * 60;')
 edit('src/knittingState.ts', 'export const KNITTING_SCARF_TARGET_SECONDS = 90 * 60;', 'export const KNITTING_SCARF_TARGET_SECONDS = 15 * 60;')
 
+# 4б. вязаные носочки и подстилка (ru/knitwear.json + ru/knitwear/**, собирает make_knitwear.py).
+# Всё или ничего: если у автора поменялся код и якорь пропал — функция пропускается, сборка идёт дальше.
+kw_texts, kw_err = {}, None
+for h in json.loads((here / 'knitwear.json').read_text(encoding='utf-8')):
+    s = kw_texts.get(h['file'])
+    if s is None:
+        s = (app / h['file']).read_text(encoding='utf-8')
+    if s.count(h['old']) != 1:
+        kw_err = f"{h['file']}: {h['old'][:60]!r}"
+        break
+    kw_texts[h['file']] = s.replace(h['old'], h['new'])
+if kw_err:
+    print('ВНИМАНИЕ: носочки и подстилка пропущены, якорь не найден:', kw_err)
+else:
+    for rel, s in kw_texts.items():
+        (app / rel).write_text(s, encoding='utf-8')
+    for f in (here / 'knitwear').rglob('*'):
+        if f.is_file():
+            dst = app / f.relative_to(here / 'knitwear')
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(f, dst)
+    print(f'носочки и подстилка: {len(kw_texts)} файлов')
+
 # 5. версия
 build = int((here / 'BUILD').read_text().strip())
 pkg = json.loads((app / 'package.json').read_text(encoding='utf-8'))
