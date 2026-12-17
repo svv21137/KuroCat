@@ -101,14 +101,15 @@ export function initKuroRoom(deps: RoomDeps): void {
     }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
-    if (!box) return;
-    const cw = box.r - box.l;
-    const chh = box.b - box.t;
-    const cx = (box.l + box.r) / 2;
+    // кот не нашёлся (другой персонаж, кот за краем) — комнатка по центру снизу
+    const cb = box ?? { l: w * 0.3, t: h * 0.3, r: w * 0.7, b: h * 0.85 };
+    const cw = cb.r - cb.l;
+    const chh = cb.b - cb.t;
+    const cx = (cb.l + cb.r) / 2;
     const RW = Math.min(w - 8, Math.max(170, cw * 2.1));
     const RH = Math.min(h - 8, Math.max(130, chh * 1.55));
     const x0 = Math.max(4, Math.min(w - 4 - RW, cx - RW / 2));
-    const y1 = Math.min(h - 4, box.b + chh * 0.12);
+    const y1 = Math.min(h - 4, cb.b + chh * 0.12);
     const y0 = Math.max(4, y1 - RH);
     const floorY = y1 - RH * 0.26;
     const lw = Math.max(1.5, RW / 140);
@@ -179,7 +180,7 @@ export function initKuroRoom(deps: RoomDeps): void {
     g.fillStyle = '#c98a4b';
     ellipse(g, bx, by, br * 0.85, br * 0.22);
     // лежанка под котом
-    const bedW = Math.max(60, cw * 1.25), bedH = bedW * 0.3, bedY = box.b - bedH * 0.15;
+    const bedW = Math.max(60, cw * 1.25), bedH = bedW * 0.3, bedY = cb.b - bedH * 0.15;
     g.fillStyle = '#c76b5e';
     ellipse(g, cx, bedY, bedW / 2, bedH / 2);
     g.stroke();
