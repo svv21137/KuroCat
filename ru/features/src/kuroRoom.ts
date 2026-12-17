@@ -59,7 +59,12 @@ export function initKuroRoom(deps: RoomDeps): void {
         }
       }
     }
-    if (r > l) box = { l: l - rect.left, t: t - rect.top, r: r - rect.left, b: b - rect.top };
+    if (r <= l) return;
+    const nb = { l: l - rect.left, t: t - rect.top, r: r - rect.left, b: b - rect.top };
+    // кот шевелится от наведения мыши — меняем комнатку, только если он заметно сдвинулся/вырос
+    const tol = Math.max(14, (nb.r - nb.l) * 0.18);
+    if (!box || Math.abs(nb.l - box.l) > tol || Math.abs(nb.r - box.r) > tol || Math.abs(nb.b - box.b) > tol || Math.abs(nb.t - box.t) > tol * 1.5)
+      box = nb;
   };
 
   const setCatResting = (rest: boolean): void => {
