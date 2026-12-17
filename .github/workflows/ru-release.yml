@@ -26,8 +26,10 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.v.outputs.tag }}
+      fork_tag: ${{ steps.v.outputs.fork_tag }}
       build: ${{ steps.v.outputs.build }}
     steps:
+      - uses: actions/checkout@v4
       - id: v
         env:
           GH_TOKEN: ${{ github.token }}
@@ -35,7 +37,11 @@ jobs:
         run: |
           tag=$(gh api repos/qianyiai/KuroCat/releases/latest --jq .tag_name)
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          if [ "$FORCE" = "true" ] || ! gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          # версия форка: X.Y.(Z*100+BUILD) — так автообновление видит русские пересборки
+          IFS=. read -r a b c <<< "${tag#v}"
+          fork_tag="v$a.$b.$((c * 100 + $(cat ru/BUILD)))"
+          echo "fork_tag=$fork_tag" >> "$GITHUB_OUTPUT"
+          if [ "$FORCE" = "true" ] || ! gh release view "$fork_tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "build=true" >> "$GITHUB_OUTPUT"
           else
             echo "build=false" >> "$GITHUB_OUTPUT"
@@ -47,7 +53,7 @@ jobs:
     if: needs.check.outputs.build == 'true'
     runs-on: windows-latest
     env:
-      TAG: ${{ needs.check.outputs.tag }}
+      TAG: ${{ needs.check.outputs.fork_tag }}
     steps:
       - name: Исходники автора
         uses: actions/checkout@v4
@@ -72,6 +78,11 @@ jobs:
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: './app/src-tauri -> target'
+
+      - name: Свои функции
+        run: python ru-src/ru/features.py app
+        env:
+          PYTHONUTF8: 1
 
       - name: Наложить перевод
         env:
@@ -106,4 +117,4 @@ jobs:
           gh release delete "$TAG" -R "$GITHUB_REPOSITORY" -y --cleanup-tag 2>/dev/null || true
           gh release create "$TAG" "KuroCat-$ver-x64-setup.exe" -R "$GITHUB_REPOSITORY" --target main \
             --title "KuroCat $ver (русская версия)" \
-            --notes "Русская сборка KuroCat $ver. Что нового у автора: https://github.com/qianyiai/KuroCat/releases/tag/$TAG"
+            --notes "Русская сборка KuroCat $ver. Свои функции: комнатка для кота, ноты из mp4/mp3. Что нового у автора: https://github.com/qianyiai/KuroCat/releases/tag/${{ needs.check.outputs.tag }}"
