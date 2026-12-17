@@ -69,7 +69,11 @@ s = (app / 'src/piano/pianoMenuMain.ts').read_text(encoding='utf-8')
 (app / 'src/piano/pianoMenuMain.ts').write_text(
     "import { AUDIO_FILE_RE, audioFileToMidi } from './audioToMidi';\n" + s, encoding='utf-8')
 
-# 4. версия
+# 4. вязание шапки и шарфа: 15 минут вместо 90
+edit('src/knittingState.ts', 'export const KNITTING_TARGET_SECONDS = 90 * 60;', 'export const KNITTING_TARGET_SECONDS = 15 * 60;')
+edit('src/knittingState.ts', 'export const KNITTING_SCARF_TARGET_SECONDS = 90 * 60;', 'export const KNITTING_SCARF_TARGET_SECONDS = 15 * 60;')
+
+# 5. версия
 build = int((here / 'BUILD').read_text().strip())
 pkg = json.loads((app / 'package.json').read_text(encoding='utf-8'))
 up = pkg['version']
