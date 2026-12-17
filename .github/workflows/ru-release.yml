@@ -1,0 +1,109 @@
+name: Русская сборка
+
+# Каждую ночь: если у автора вышла новая версия — собрать её с русским переводом и выпустить здесь.
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Пересобрать текущую версию, даже если она уже выпущена'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ['ru/**', '.github/workflows/ru-release.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ru-release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      build: ${{ steps.v.outputs.build }}
+    steps:
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ github.event_name == 'push' || inputs.force == true }}
+        run: |
+          tag=$(gh api repos/qianyiai/KuroCat/releases/latest --jq .tag_name)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ "$FORCE" = "true" ] || ! gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Версия автора: $tag"
+
+  build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    runs-on: windows-latest
+    env:
+      TAG: ${{ needs.check.outputs.tag }}
+    steps:
+      - name: Исходники автора
+        uses: actions/checkout@v4
+        with:
+          repository: qianyiai/KuroCat
+          ref: ${{ needs.check.outputs.tag }}
+          path: app
+
+      - name: Перевод
+        uses: actions/checkout@v4
+        with:
+          path: ru-src
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './app/src-tauri -> target'
+
+      - name: Наложить перевод
+        env:
+          PYTHONUTF8: 1
+        run: python ru-src/ru/patch.py app ${{ github.repository }}
+
+      - name: Сборка
+        working-directory: app
+        run: |
+          npm ci
+          npm run tauri -- build --bundles nsis
+
+      - name: Установщик
+        shell: pwsh
+        run: |
+          $ver = $env:TAG.TrimStart('v')
+          $nsis = Get-ChildItem "app/src-tauri/target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
+          Copy-Item -Force $nsis.FullName "KuroCat-$ver-x64-setup.exe"
+
+      - name: Непереведённые фразы
+        uses: actions/upload-artifact@v4
+        with:
+          name: missing
+          path: ru-src/ru/missing.json
+
+      - name: Выпустить
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ver=${TAG#v}
+          gh release delete "$TAG" -R "$GITHUB_REPOSITORY" -y --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" "KuroCat-$ver-x64-setup.exe" -R "$GITHUB_REPOSITORY" --target main \
+            --title "KuroCat $ver (русская версия)" \
+            --notes "Русская сборка KuroCat $ver. Что нового у автора: https://github.com/qianyiai/KuroCat/releases/tag/$TAG"
