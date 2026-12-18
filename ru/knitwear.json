@@ -565,6 +565,51 @@
   "new": "  engine.setHeadphones(useNative2dHeadset);\n  engine.setSantaHatVisible(isObsSantaHatActive());\n  engine.setChristmasScarfVisible(isObsChristmasScarfActive());\n  engine.setSocksVisible(isObsSocksActive());\n  engine.setMatVisible(isObsMatActive());\n  {\n    const crown = getObsCrownState();\n    engine.setCrownVisible(crown.visible, crown.tier);\n"
  },
  {
+  "file": "src/piano/pianoAudio.ts",
+  "old": "  }\n\n  /** Trigger a real sampled full-88-key Yamaha C5 Concert Grand Piano note (A0=21 .. C8=108). */\n  public noteOn(rawMidi: number, velocity = 0.78, autoHoldSec?: number): void {\n    // CRITICAL: Never create or schedule WebAudio nodes while AudioContext is suspended/muted!\n    // Scheduling nodes at t=0.008 on a suspended context piles up hundreds of zombie nodes that\n    // never fire `onended` and all detonate simultaneously upon user unlock.\n",
+  "new": "  }\n\n  /** Trigger a real sampled full-88-key Yamaha C5 Concert Grand Piano note (A0=21 .. C8=108). */\n  public noteOn(rawMidi: number, velocity = 0.78, autoHoldSec?: number, dryHold = false): void {\n    // CRITICAL: Never create or schedule WebAudio nodes while AudioContext is suspended/muted!\n    // Scheduling nodes at t=0.008 on a suspended context piles up hundreds of zombie nodes that\n    // never fire `onended` and all detonate simultaneously upon user unlock.\n"
+ },
+ {
+  "file": "src/piano/pianoAudio.ts",
+  "old": "      const scheduledAt = performance.now();\n      void this.ensureDecoded(c).then(() => {\n        if (!this.muted && c.state === 'running' && performance.now() - scheduledAt < 350) {\n          this.playSampledVoice(c, midi, vel, autoHoldSec);\n        }\n      });\n      return;\n    }\n\n    this.playSampledVoice(c, midi, vel, autoHoldSec, picked);\n  }\n\n  private playSampledVoice(\n",
+  "new": "      const scheduledAt = performance.now();\n      void this.ensureDecoded(c).then(() => {\n        if (!this.muted && c.state === 'running' && performance.now() - scheduledAt < 350) {\n          this.playSampledVoice(c, midi, vel, autoHoldSec, undefined, dryHold);\n        }\n      });\n      return;\n    }\n\n    this.playSampledVoice(c, midi, vel, autoHoldSec, picked, dryHold);\n  }\n\n  private playSampledVoice(\n"
+ },
+ {
+  "file": "src/piano/pianoAudio.ts",
+  "old": "    vel: number,\n    autoHoldSec?: number,\n    prePicked?: { spec: PianoAnchorSpec; buf: AudioBuffer },\n  ): void {\n    if (c.state !== 'running' || !this.dryGain || !this.reverbSend || this.muted) return;\n    const now = c.currentTime;\n",
+  "new": "    vel: number,\n    autoHoldSec?: number,\n    prePicked?: { spec: PianoAnchorSpec; buf: AudioBuffer },\n    dryHold = false,\n  ): void {\n    if (c.state !== 'running' || !this.dryGain || !this.reverbSend || this.muted) return;\n    const now = c.currentTime;\n"
+ },
+ {
+  "file": "src/piano/pianoAudio.ts",
+  "old": "    // - Pedal OFF: crisp register-accurate damper fall right at note duration\n    // - Pedal ON: allow generous singing sustain tail, then softly taper long after chord passes\n    if (typeof autoHoldSec === 'number' && autoHoldSec > 0 && midi < 89) {\n      if (!this.sustainPedal) {\n        const damperRel = 0.20 - pitchNorm * 0.08;\n        holdTimer = window.setTimeout(() => {\n          holdTimer = null;\n          if (!this.sustainPedal) stopVoice(damperRel, false);\n        }, Math.round(autoHoldSec * 1000));\n      } else {\n        const pedaledHoldMs = Math.round(\n",
+  "new": "    // - Pedal OFF: crisp register-accurate damper fall right at note duration\n    // - Pedal ON: allow generous singing sustain tail, then softly taper long after chord passes\n    if (typeof autoHoldSec === 'number' && autoHoldSec > 0 && midi < 89) {\n      if (!this.sustainPedal || dryHold) {\n        // dryHold: fast imported passages (Rush E) — damper at note end, else pedal tails smear into mush\n        const damperRel = dryHold ? 0.14 - pitchNorm * 0.05 : 0.20 - pitchNorm * 0.08;\n        holdTimer = window.setTimeout(() => {\n          holdTimer = null;\n          if (!this.sustainPedal || dryHold) stopVoice(damperRel, false);\n        }, Math.round(autoHoldSec * 1000));\n      } else {\n        const pedaledHoldMs = Math.round(\n"
+ },
+ {
+  "file": "src/piano/pianoAudio.ts",
+  "old": "    const elapsed = Math.min(0.28, rawElapsed);\n    this.nextAutoBeatIn -= elapsed;\n    let fired = 0;\n    while (this.nextAutoBeatIn <= 0 && fired < 3) {\n      this.advanceScoreStep('cat', 1.0, true);\n      fired += 1;\n    }\n",
+  "new": "    const elapsed = Math.min(0.28, rawElapsed);\n    this.nextAutoBeatIn -= elapsed;\n    let fired = 0;\n    // Imported dense scores need more catch-up per frame or fast runs drift slower than the source\n    const maxFire = 'customId' in this.piece ? 8 : 3;\n    while (this.nextAutoBeatIn <= 0 && fired < maxFire) {\n      this.advanceScoreStep('cat', 1.0, true);\n      fired += 1;\n    }\n"
+ },
+ {
+  "file": "src/piano/pianoAudio.ts",
+  "old": "      source: 'cat' | 'player';\n      autoHoldMs?: number;\n      spawnParticle?: boolean;\n    },\n  ): void {\n    const audioMidi = clampMidiToGrandPiano(rawMidi);\n",
+  "new": "      source: 'cat' | 'player';\n      autoHoldMs?: number;\n      spawnParticle?: boolean;\n      dryHold?: boolean;\n    },\n  ): void {\n    const audioMidi = clampMidiToGrandPiano(rawMidi);\n"
+ },
+ {
+  "file": "src/piano/pianoAudio.ts",
+  "old": "    const hand = opts.hand ?? (audioMidi < 60 ? 'L' : 'R');\n\n    // Full 88-key acoustic sound!\n    this.synth.noteOn(audioMidi, vel, opts.autoHoldMs ? opts.autoHoldMs / 1000 : undefined);\n\n    // Visual key depression & glow on the 30-key desktop mini piano\n    const ks = this.keyStates.get(visualMidi);\n",
+  "new": "    const hand = opts.hand ?? (audioMidi < 60 ? 'L' : 'R');\n\n    // Full 88-key acoustic sound!\n    this.synth.noteOn(audioMidi, vel, opts.autoHoldMs ? opts.autoHoldMs / 1000 : undefined, opts.dryHold);\n\n    // Visual key depression & glow on the 30-key desktop mini piano\n    const ks = this.keyStates.get(visualMidi);\n"
+ },
+ {
+  "file": "src/piano/pianoAudio.ts",
+  "old": "\n    // Smooth chord-density headroom so lush 4-note classical chords stay warm & clear\n    const chordScale = s.notes.length > 2 ? 1 / Math.pow(s.notes.length / 2, 0.28) : 1.0;\n\n    s.notes.forEach((note, idx) => {\n      const rawHoldSec =\n        typeof note.durSec === 'number' && note.durSec > 0\n          ? note.durSec\n          : (note.durBeats ?? s.beats * 1.15) * secPerBeat;\n      const minHoldMs = this.piece.tempoBpm >= 138 ? 82 : 120;\n      const holdMs = Math.max(minHoldMs, Math.min(4000, rawHoldSec * 1000));\n      this.triggerKey(note.midi, {\n        hand: note.hand,\n",
+  "new": "\n    // Smooth chord-density headroom so lush 4-note classical chords stay warm & clear\n    const chordScale = s.notes.length > 2 ? 1 / Math.pow(s.notes.length / 2, 0.28) : 1.0;\n    // Imported MIDI/JSON only (built-ins have no customId): fast steps play dry so dense runs stay crisp\n    const fastImported = 'customId' in this.piece && stepDurSec < 0.2;\n\n    s.notes.forEach((note, idx) => {\n      const rawHoldSec =\n        typeof note.durSec === 'number' && note.durSec > 0\n          ? note.durSec\n          : (note.durBeats ?? s.beats * 1.15) * secPerBeat;\n      const minHoldMs = fastImported ? 70 : this.piece.tempoBpm >= 138 ? 82 : 120;\n      const holdMs = Math.max(minHoldMs, Math.min(4000, rawHoldSec * 1000));\n      this.triggerKey(note.midi, {\n        hand: note.hand,\n"
+ },
+ {
+  "file": "src/piano/pianoAudio.ts",
+  "old": "        autoHoldMs: holdMs,\n        // Spawn 1 particle for the melody/top note of a chord so visuals stay graceful\n        spawnParticle: idx === s.notes.length - 1,\n      });\n    });\n\n",
+  "new": "        autoHoldMs: holdMs,\n        // Spawn 1 particle for the melody/top note of a chord so visuals stay graceful\n        spawnParticle: idx === s.notes.length - 1,\n        dryHold: fastImported,\n      });\n    });\n\n"
+ },
+ {
   "file": "src/visit/desktopVisit.ts",
   "old": "    },\n    santaHat: Boolean(obj.santaHat),\n    christmasScarf: Boolean(obj.christmasScarf),\n    hasCustomParts3D: Boolean(obj.hasCustomParts3D),\n    ...(obj.hasSprite2D ? { hasSprite2D: true } : {}),\n    ...(obj.renderMode === '2d' || obj.renderMode === '3d' ? { renderMode: obj.renderMode } : {}),\n",
   "new": "    },\n    santaHat: Boolean(obj.santaHat),\n    christmasScarf: Boolean(obj.christmasScarf),\n    socks: Boolean(obj.socks),\n    knittedMat: Boolean(obj.knittedMat),\n    hasCustomParts3D: Boolean(obj.hasCustomParts3D),\n    ...(obj.hasSprite2D ? { hasSprite2D: true } : {}),\n    ...(obj.renderMode === '2d' || obj.renderMode === '3d' ? { renderMode: obj.renderMode } : {}),\n"
