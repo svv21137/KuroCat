@@ -1,0 +1,4 @@
+Drum samples, all CC0 1.0 (public domain):
+- snare, snare-soft, crash, ride: Versilian Studios Chamber Orchestra 2 Community Edition (VSCO-2-CE), https://github.com/sgossner/VSCO-2-CE
+- kick, hat, hat-open, tom-hi, tom-mid, tom-lo: "52 CC0 drums and synths" (Roland MC-101 ZEN-Core), https://opengameart.org/content/52-cc0-drums-and-synths
+Trimmed, mono, peak-normalized, MP3 128 kbps.
