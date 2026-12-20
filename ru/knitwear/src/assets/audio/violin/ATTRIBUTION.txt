@@ -1,0 +1,3 @@
+Solo violin (arco vibrato, forte) samples: Versilian Studios Chamber Orchestra 2 Community Edition (VSCO-2-CE)
+https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain).
+Trimmed, mono, loudness-normalized, MP3 96 kbps.
