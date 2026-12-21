@@ -885,6 +885,11 @@
   "new": "          }\n        },\n        onError: (code, msg) => {\n          msg = localizeVisitServerError(msg);\n          if (code.startsWith('PLUGIN_') || code === 'DEV_PLUGIN_FRIENDS_ONLY') {\n            this.host.onPluginRelayError?.(code, msg);\n            if (this.outgoingInvite?.kind === 'plugin') {\n"
  },
  {
+  "file": "src/visit/desktopVisit.ts",
+  "old": "    if (this.doorPolicy === 'dnd') {\n      return false;\n    }\n    return this.savedFriends.length > 0 || this.visitOptedIn || this.visitMenuOpen;\n  }\n\n  private ensureConnectedForInteraction(): void {\n",
+  "new": "    if (this.doorPolicy === 'dnd') {\n      return false;\n    }\n    // Stay reachable whenever not in do-not-disturb, so a friend's knock never hits \"offline\"\n    return true;\n  }\n\n  private ensureConnectedForInteraction(): void {\n"
+ },
+ {
   "file": "src/visit/visitAccessories3d.ts",
   "old": "    eng.setSantaHatVisible(false, false);\n    eng.setCrownVisible(false, 'gold');\n    eng.setChristmasScarfVisible(false, false);\n    eng.setHeadphones(false);\n    this.acc3d?.apply(createEmptyLoadout());\n    void this.parts3d?.apply(null, app.skin);\n",
   "new": "    eng.setSantaHatVisible(false, false);\n    eng.setCrownVisible(false, 'gold');\n    eng.setChristmasScarfVisible(false, false);\n    eng.setSocksVisible(false, false);\n    eng.setMatVisible(false, false);\n    eng.setHeadphones(false);\n    this.acc3d?.apply(createEmptyLoadout());\n    void this.parts3d?.apply(null, app.skin);\n"
