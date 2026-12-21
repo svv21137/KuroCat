@@ -871,8 +871,18 @@
  },
  {
   "file": "src/visit/desktopVisit.ts",
+  "old": "import { isNameTagMaterial } from '../catNameTag';\nimport type { CatSkinConfig } from '../catSkins';\nimport { getActiveLocale } from '../i18n';\nimport { getKeyboardLayout, resolveKeyByVk, type KeyboardLayoutId } from '../keyboardLayout';\nimport type { ImportedPianoPiece } from '../piano/pianoImport';\nimport { BUILTIN_PIECE_META, type BuiltinPieceMetaId } from '../piano/pianoPieceMeta';\n",
+  "new": "import { isNameTagMaterial } from '../catNameTag';\nimport type { CatSkinConfig } from '../catSkins';\nimport { getActiveLocale } from '../i18n';\n\n// Relay server replies in Chinese; translate the known phrases for non-Chinese locales\nconst VISIT_SERVER_ERRORS: ReadonlyArray<readonly [RegExp, string, string]> = [\n  [/^好友\\s*(.+?)\\s*当前未打开串门面板或离线$/, 'Друг $1 сейчас не открыл окно визитов или не в сети', 'Friend $1 has the visit panel closed or is offline'],\n];\nfunction localizeVisitServerError(msg: string): string {\n  const loc = getActiveLocale().toLowerCase();\n  if (loc.startsWith('zh')) return msg;\n  for (const [re, ru, en] of VISIT_SERVER_ERRORS) {\n    if (re.test(msg)) return msg.replace(re, loc.startsWith('ru') ? ru : en);\n  }\n  return msg;\n}\nimport { getKeyboardLayout, resolveKeyByVk, type KeyboardLayoutId } from '../keyboardLayout';\nimport type { ImportedPianoPiece } from '../piano/pianoImport';\nimport { BUILTIN_PIECE_META, type BuiltinPieceMetaId } from '../piano/pianoPieceMeta';\n"
+ },
+ {
+  "file": "src/visit/desktopVisit.ts",
   "old": "    },\n    santaHat: Boolean(obj.santaHat),\n    christmasScarf: Boolean(obj.christmasScarf),\n    hasCustomParts3D: Boolean(obj.hasCustomParts3D),\n    ...(obj.hasOpen3D ? { hasOpen3D: true } : {}),\n    ...(obj.hasSprite2D ? { hasSprite2D: true } : {}),\n",
   "new": "    },\n    santaHat: Boolean(obj.santaHat),\n    christmasScarf: Boolean(obj.christmasScarf),\n    socks: Boolean(obj.socks),\n    knittedMat: Boolean(obj.knittedMat),\n    hasCustomParts3D: Boolean(obj.hasCustomParts3D),\n    ...(obj.hasOpen3D ? { hasOpen3D: true } : {}),\n    ...(obj.hasSprite2D ? { hasSprite2D: true } : {}),\n"
+ },
+ {
+  "file": "src/visit/desktopVisit.ts",
+  "old": "          }\n        },\n        onError: (code, msg) => {\n          if (code.startsWith('PLUGIN_') || code === 'DEV_PLUGIN_FRIENDS_ONLY') {\n            this.host.onPluginRelayError?.(code, msg);\n            if (this.outgoingInvite?.kind === 'plugin') {\n",
+  "new": "          }\n        },\n        onError: (code, msg) => {\n          msg = localizeVisitServerError(msg);\n          if (code.startsWith('PLUGIN_') || code === 'DEV_PLUGIN_FRIENDS_ONLY') {\n            this.host.onPluginRelayError?.(code, msg);\n            if (this.outgoingInvite?.kind === 'plugin') {\n"
  },
  {
   "file": "src/visit/visitAccessories3d.ts",
