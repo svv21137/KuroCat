@@ -115,6 +115,11 @@
   "new": "                </div>\n              </div>\n            </section>\n\n            <!-- Violin: the same 3D piano stage, cat plays violin instead of the grand -->\n            <div class=\"interact-mode-tile\" id=\"tile-mode-violin\">\n              <button\n                class=\"interact-tile-main\"\n                id=\"btn-tile-violin\"\n                data-action=\"toggle-violin\"\n                type=\"button\"\n                aria-pressed=\"false\"\n              >\n                <span class=\"interact-tile-icon\" aria-hidden=\"true\">🎻</span>\n                <span class=\"interact-tile-text\">\n                  <span class=\"interact-tile-title\" id=\"tile-violin-title\">Violin</span>\n                  <span class=\"interact-tile-sub\" id=\"tile-violin-sub\">3D</span>\n                </span>\n              </button>\n            </div>\n\n            <div class=\"interact-mode-tile\" id=\"tile-mode-drums\">\n              <button\n                class=\"interact-tile-main\"\n                id=\"btn-tile-drums\"\n                data-action=\"toggle-drums\"\n                type=\"button\"\n                aria-pressed=\"false\"\n              >\n                <span class=\"interact-tile-icon\" aria-hidden=\"true\">🥁</span>\n                <span class=\"interact-tile-text\">\n                  <span class=\"interact-tile-title\" id=\"tile-drums-title\">Drums</span>\n                  <span class=\"interact-tile-sub\" id=\"tile-drums-sub\">3D</span>\n                </span>\n              </button>\n            </div>\n\n            <!-- Hero Row 4: Full-Screen Teaser Wand Mini-Game + Inline Settings Drawer -->\n            <div class=\"interact-mode-tile\" id=\"tile-mode-teaser-wand\" style=\"grid-column: 1 / -1;\">\n"
  },
  {
+  "file": "menu.html",
+  "old": "            </div>\n          </div>\n\n          <!-- Group 3: Extensions (Collapsed by default, live green dot when active) -->\n          <div class=\"sys-group\">\n            <div class=\"sys-group-eyebrow\">\n",
+  "new": "            </div>\n          </div>\n\n          <div class=\"sys-group\" id=\"sys-uninstall-group\">\n            <div class=\"sys-group-eyebrow\"><span>Удаление</span></div>\n            <button class=\"sub-action-btn\" data-action=\"uninstall-app\" id=\"btn-uninstall-app\" type=\"button\" title=\"Удалить программу вместе с настройками, котами и кэшем\">🗑️ Удалить KuroCat полностью</button>\n          </div>\n\n          <!-- Group 3: Extensions (Collapsed by default, live green dot when active) -->\n          <div class=\"sys-group\">\n            <div class=\"sys-group-eyebrow\">\n"
+ },
+ {
   "file": "piano-menu.html",
   "old": "        gap: 6px;\n      }\n\n      .kc-pm-stage-tile {\n        appearance: none;\n        display: flex;\n",
   "new": "        gap: 6px;\n      }\n\n      .kc-pm-stage-wide {\n        grid-column: 1 / -1;\n      }\n\n      .kc-pm-stage-tile {\n        appearance: none;\n        display: flex;\n"
@@ -123,6 +128,21 @@
   "file": "piano-menu.html",
   "old": "              <span class=\"kc-pm-card-title\" id=\"pm-card-stage-title\">舞台与外观</span>\n            </div>\n            <div class=\"kc-pm-stage-grid\" id=\"pm-stage-row\">\n              <button type=\"button\" class=\"kc-pm-stage-tile\" id=\"pm-cam-btn\">🎥 音乐厅</button>\n              <button type=\"button\" class=\"kc-pm-stage-tile\" id=\"pm-orbit-btn\">🔄 自由转角</button>\n              <button type=\"button\" class=\"kc-pm-stage-tile\" id=\"pm-attire-btn\">🎩 燕尾服</button>\n",
   "new": "              <span class=\"kc-pm-card-title\" id=\"pm-card-stage-title\">舞台与外观</span>\n            </div>\n            <div class=\"kc-pm-stage-grid\" id=\"pm-stage-row\">\n              <button type=\"button\" class=\"kc-pm-stage-tile kc-pm-stage-wide\" id=\"pm-instrument-btn\">🎹 Пианино</button>\n              <button type=\"button\" class=\"kc-pm-stage-tile kc-pm-stage-wide\" id=\"pm-partner-instrument-btn\">🙋 Ты: —</button>\n              <button type=\"button\" class=\"kc-pm-stage-tile\" id=\"pm-cam-btn\">🎥 音乐厅</button>\n              <button type=\"button\" class=\"kc-pm-stage-tile\" id=\"pm-orbit-btn\">🔄 自由转角</button>\n              <button type=\"button\" class=\"kc-pm-stage-tile\" id=\"pm-attire-btn\">🎩 燕尾服</button>\n"
+ },
+ {
+  "file": "src-tauri/src/lib.rs",
+  "old": "        close_wardrobe_window_inner(&app);\n    })\n    .await;\n}\n\n#[tauri::command]\n",
+  "new": "        close_wardrobe_window_inner(&app);\n    })\n    .await;\n}\n\n/// Runs the NSIS uninstaller next to the exe and quits; the uninstall hook wipes app data.\n#[tauri::command]\nfn uninstall_kurocat(app: tauri::AppHandle) -> Result<(), String> {\n    let exe = std::env::current_exe().map_err(|e| e.to_string())?;\n    let un = exe.parent().ok_or(\"no install dir\")?.join(\"uninstall.exe\");\n    if !un.exists() {\n        return Err(\"Удалитель не найден: удалите KuroCat через «Параметры → Приложения».\".into());\n    }\n    std::process::Command::new(un).spawn().map_err(|e| e.to_string())?;\n    app.exit(0);\n    Ok(())\n}\n\n#[tauri::command]\n"
+ },
+ {
+  "file": "src-tauri/src/lib.rs",
+  "old": "        })\n        .invoke_handler(tauri::generate_handler![\n            obs::load_local_whale_avatar,\n            get_settings,\n            trackpad_unavailable,\n            get_resolved_locale,\n",
+  "new": "        })\n        .invoke_handler(tauri::generate_handler![\n            obs::load_local_whale_avatar,\n            uninstall_kurocat,\n            get_settings,\n            trackpad_unavailable,\n            get_resolved_locale,\n"
+ },
+ {
+  "file": "src-tauri/windows/hooks.nsh",
+  "old": "  ; Remove legacy <=v4.2 autostart registry value if present\n  DeleteRegValue HKCU \"Software\\Microsoft\\Windows\\CurrentVersion\\Run\" \"KuroCatPet\"\n!macroend\n",
+  "new": "  ; Remove legacy <=v4.2 autostart registry value if present\n  DeleteRegValue HKCU \"Software\\Microsoft\\Windows\\CurrentVersion\\Run\" \"KuroCatPet\"\n!macroend\n\n!macro NSIS_HOOK_POSTUNINSTALL\n  ; Full cleanup on a real uninstall (not during in-app updates): settings, cats, WebView cache, autostart\n  ${If} $UpdateMode <> 1\n    RMDir /r \"$APPDATA\\com.kurocat.pet\"\n    RMDir /r \"$LOCALAPPDATA\\com.kurocat.pet\"\n    RMDir /r \"$LOCALAPPDATA\\KuroCat\"\n    DeleteRegValue HKCU \"Software\\Microsoft\\Windows\\CurrentVersion\\Run\" \"KuroCat\"\n    nsExec::ExecToStack '\"$SYSDIR\\schtasks.exe\" /Delete /TN \"\\KuroCat\\AutoStartAdmin\" /F'\n    Pop $R8\n    Pop $R7\n  ${EndIf}\n!macroend\n"
  },
  {
   "file": "src/androidEntry.ts",
@@ -563,6 +583,11 @@
   "file": "src/menuMain.ts",
   "old": "      knittingState.wearChristmasScarf\n    ) {\n      extras.push('🧣');\n    }\n    styleSummaryPillEl.textContent = extras.join(' ');\n    styleSummaryPillEl.classList.toggle('hidden', !interactCollapsed.style || extras.length === 0);\n",
   "new": "      knittingState.wearChristmasScarf\n    ) {\n      extras.push('🧣');\n    }\n    if (!isNonCatBreedId(settings.catBreed) && knittingState.socksUnlocked && knittingState.wearSocks) {\n      extras.push('🧦');\n    }\n    if (!isNonCatBreedId(settings.catBreed) && knittingState.matUnlocked && knittingState.wearMat) {\n      extras.push('🧶');\n    }\n    styleSummaryPillEl.textContent = extras.join(' ');\n    styleSummaryPillEl.classList.toggle('hidden', !interactCollapsed.style || extras.length === 0);\n"
+ },
+ {
+  "file": "src/menuMain.ts",
+  "old": "        case 'copy-hooks':\n          void copyAgentHooksConfig();\n          break;\n        case 'open-wardrobe':\n          void invoke('open_wardrobe_window').catch(() => {});\n          break;\n",
+  "new": "        case 'copy-hooks':\n          void copyAgentHooksConfig();\n          break;\n        case 'uninstall-app':\n          if (window.confirm('Удалить KuroCat с этого компьютера вместе со всеми настройками и данными?')) {\n            void invoke('uninstall_kurocat').catch((e) => window.alert(String(e)));\n          }\n          break;\n        case 'open-wardrobe':\n          void invoke('open_wardrobe_window').catch(() => {});\n          break;\n"
  },
  {
   "file": "src/menuMain.ts",
