@@ -891,8 +891,18 @@
  },
  {
   "file": "src/visit/desktopVisit.ts",
+  "old": "    if (this.shouldMaintainConnection()) {\n      this.client.connect();\n    }\n    this.friendsCheckTimer = window.setInterval(() => {\n      if (document.hidden || this.status !== 'online' || this.savedFriends.length === 0) return;\n      this.refreshSavedFriendsStatus();\n    }, FRIENDS_POLL_INTERVAL_MS);\n",
+  "new": "    if (this.shouldMaintainConnection()) {\n      this.client.connect();\n    }\n    // Self-heal: reconnect on wake/network/focus and every poll tick, no app restart needed.\n    const heal = () => { if (this.friendsCheckTimer !== null) this.syncConnectionLifecycle(); };\n    window.addEventListener('online', heal);\n    window.addEventListener('focus', heal);\n    document.addEventListener('visibilitychange', heal);\n    this.friendsCheckTimer = window.setInterval(() => {\n      heal();\n      if (document.hidden || this.status !== 'online' || this.savedFriends.length === 0) return;\n      this.refreshSavedFriendsStatus();\n    }, FRIENDS_POLL_INTERVAL_MS);\n"
+ },
+ {
+  "file": "src/visit/desktopVisit.ts",
   "old": "    if (this.doorPolicy === 'dnd') {\n      return false;\n    }\n    return this.savedFriends.length > 0 || this.visitOptedIn || this.visitMenuOpen;\n  }\n\n  private ensureConnectedForInteraction(): void {\n",
   "new": "    if (this.doorPolicy === 'dnd') {\n      return false;\n    }\n    // Stay reachable whenever not in do-not-disturb, so a friend's knock never hits \"offline\"\n    return true;\n  }\n\n  private ensureConnectedForInteraction(): void {\n"
+ },
+ {
+  "file": "src/visit/desktopVisit.ts",
+  "old": "\n  private syncConnectionLifecycle(): void {\n    if (this.shouldMaintainConnection()) {\n      if (!this.client.isConnectedOrConnecting() && this.status === 'offline') {\n        this.client.connect();\n      }\n    } else if (this.status !== 'offline' || this.client.isConnectedOrConnecting()) {\n",
+  "new": "\n  private syncConnectionLifecycle(): void {\n    if (this.shouldMaintainConnection()) {\n      if (!this.client.isConnectedOrConnecting()) {\n        this.client.connect();\n      }\n    } else if (this.status !== 'offline' || this.client.isConnectedOrConnecting()) {\n"
  },
  {
   "file": "src/visit/visitAccessories3d.ts",
