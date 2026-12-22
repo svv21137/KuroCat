@@ -130,9 +130,29 @@
   "new": "              <span class=\"kc-pm-card-title\" id=\"pm-card-stage-title\">舞台与外观</span>\n            </div>\n            <div class=\"kc-pm-stage-grid\" id=\"pm-stage-row\">\n              <button type=\"button\" class=\"kc-pm-stage-tile kc-pm-stage-wide\" id=\"pm-instrument-btn\">🎹 Пианино</button>\n              <button type=\"button\" class=\"kc-pm-stage-tile kc-pm-stage-wide\" id=\"pm-partner-instrument-btn\">🙋 Ты: —</button>\n              <button type=\"button\" class=\"kc-pm-stage-tile\" id=\"pm-cam-btn\">🎥 音乐厅</button>\n              <button type=\"button\" class=\"kc-pm-stage-tile\" id=\"pm-orbit-btn\">🔄 自由转角</button>\n              <button type=\"button\" class=\"kc-pm-stage-tile\" id=\"pm-attire-btn\">🎩 燕尾服</button>\n"
  },
  {
+  "file": "src-tauri/Cargo.toml",
+  "old": "  \"Win32_System_Threading\",\n] }\nwindows = { version = \"0.58\", features = [\n  \"Win32_Foundation\",\n  \"Win32_System_Com\",\n  \"Win32_System_TaskScheduler\",\n",
+  "new": "  \"Win32_System_Threading\",\n] }\nwindows = { version = \"0.58\", features = [\n  \"Foundation\",\n  \"Foundation_Collections\",\n  \"Media_Control\",\n  \"Win32_Foundation\",\n  \"Win32_System_Com\",\n  \"Win32_System_TaskScheduler\",\n"
+ },
+ {
+  "file": "src-tauri/src/cats.rs",
+  "old": "    // Torso chubbiness multiplier (0.80..=1.25, default 1.0)\n    #[serde(default, skip_serializing_if = \"Option::is_none\")]\n    pub body_chubbiness: Option<f64>,\n\n    // Unique pet birthmarks / patches\n    #[serde(default)]\n",
+  "new": "    // Torso chubbiness multiplier (0.80..=1.25, default 1.0)\n    #[serde(default, skip_serializing_if = \"Option::is_none\")]\n    pub body_chubbiness: Option<f64>,\n    // \"almond\" = pointed eyes under a heavy black lid\n    #[serde(default, skip_serializing_if = \"Option::is_none\")]\n    pub eye_style: Option<String>,\n    // \"sprawl\" = lies on its back when idle\n    #[serde(default, skip_serializing_if = \"Option::is_none\")]\n    pub idle_pose: Option<String>,\n    // Earbuds appear by themselves while music plays\n    #[serde(default, skip_serializing_if = \"Option::is_none\")]\n    pub music_headphones: Option<bool>,\n\n    // Unique pet birthmarks / patches\n    #[serde(default)]\n"
+ },
+ {
+  "file": "src-tauri/src/lib.rs",
+  "old": "#[cfg(target_os = \"macos\")]\nmod macos_window;\nmod mcp;\nmod obs;\n#[cfg(windows)]\nmod panel;\n",
+  "new": "#[cfg(target_os = \"macos\")]\nmod macos_window;\nmod mcp;\n#[cfg(windows)]\nmod music_detect;\nmod obs;\n#[cfg(windows)]\nmod panel;\n"
+ },
+ {
   "file": "src-tauri/src/lib.rs",
   "old": "        close_wardrobe_window_inner(&app);\n    })\n    .await;\n}\n\n#[tauri::command]\n",
   "new": "        close_wardrobe_window_inner(&app);\n    })\n    .await;\n}\n\n/// Runs the NSIS uninstaller next to the exe and quits; the uninstall hook wipes app data.\n#[tauri::command]\nfn uninstall_kurocat(app: tauri::AppHandle) -> Result<(), String> {\n    let exe = std::env::current_exe().map_err(|e| e.to_string())?;\n    let un = exe.parent().ok_or(\"no install dir\")?.join(\"uninstall.exe\");\n    if !un.exists() {\n        return Err(\"Удалитель не найден: удалите KuroCat через «Параметры → Приложения».\".into());\n    }\n    std::process::Command::new(un).spawn().map_err(|e| e.to_string())?;\n    app.exit(0);\n    Ok(())\n}\n\n#[tauri::command]\n"
+ },
+ {
+  "file": "src-tauri/src/lib.rs",
+  "old": "                settings_for_setup.clone(),\n                paused_for_setup.clone(),\n            );\n            game_detect::start_game_detection_watcher(\n                handle.clone(),\n                settings_for_setup.clone(),\n",
+  "new": "                settings_for_setup.clone(),\n                paused_for_setup.clone(),\n            );\n            #[cfg(windows)]\n            music_detect::start_music_watcher(handle.clone());\n            game_detect::start_game_detection_watcher(\n                handle.clone(),\n                settings_for_setup.clone(),\n"
  },
  {
   "file": "src-tauri/src/lib.rs",
@@ -142,7 +162,7 @@
  {
   "file": "src-tauri/windows/hooks.nsh",
   "old": "  ; Remove legacy <=v4.2 autostart registry value if present\n  DeleteRegValue HKCU \"Software\\Microsoft\\Windows\\CurrentVersion\\Run\" \"KuroCatPet\"\n!macroend\n",
-  "new": "  ; Remove legacy <=v4.2 autostart registry value if present\n  DeleteRegValue HKCU \"Software\\Microsoft\\Windows\\CurrentVersion\\Run\" \"KuroCatPet\"\n!macroend\n\n!macro NSIS_HOOK_POSTUNINSTALL\n  ; Full cleanup on a real uninstall (not during in-app updates): settings, cats, WebView cache, autostart\n  ${If} $UpdateMode <> 1\n    RMDir /r \"$APPDATA\\com.kurocat.pet\"\n    RMDir /r \"$LOCALAPPDATA\\com.kurocat.pet\"\n    RMDir /r \"$LOCALAPPDATA\\KuroCat\"\n    DeleteRegValue HKCU \"Software\\Microsoft\\Windows\\CurrentVersion\\Run\" \"KuroCat\"\n    nsExec::ExecToStack '\"$SYSDIR\\schtasks.exe\" /Delete /TN \"\\KuroCat\\AutoStartAdmin\" /F'\n    Pop $R8\n    Pop $R7\n  ${EndIf}\n!macroend\n"
+  "new": "  ; Remove legacy <=v4.2 autostart registry value if present\n  DeleteRegValue HKCU \"Software\\Microsoft\\Windows\\CurrentVersion\\Run\" \"KuroCatPet\"\n!macroend\n\n!macro NSIS_HOOK_POSTUNINSTALL\n  ; Full cleanup on a real uninstall (not during in-app updates): settings, cats, WebView cache, autostart\n  ${If} $UpdateMode <> 1\n    RMDir /r \"$APPDATA\\kuro-cat-pet\"\n    RMDir /r \"$APPDATA\\com.kurocat.pet\"\n    RMDir /r \"$LOCALAPPDATA\\com.kurocat.pet\"\n    RMDir /r \"$LOCALAPPDATA\\KuroCat\"\n    DeleteRegValue HKCU \"Software\\Microsoft\\Windows\\CurrentVersion\\Run\" \"KuroCat\"\n    nsExec::ExecToStack '\"$SYSDIR\\schtasks.exe\" /Delete /TN \"\\KuroCat\\AutoStartAdmin\" /F'\n    Pop $R8\n    Pop $R7\n  ${EndIf}\n!macroend\n"
  },
  {
   "file": "src/androidEntry.ts",
@@ -251,6 +271,36 @@
  },
  {
   "file": "src/catEngine3d.ts",
+  "old": "const EYE_MAX_RX = 0.175;\nconst EYE_MAX_RY = 0.160;\nconst Z_SCALE = 0.82;\nconst BODY_H = 1.98;\nconst HEAD_CY = 1.56;\n\n",
+  "new": "const EYE_MAX_RX = 0.175;\nconst EYE_MAX_RY = 0.160;\nconst Z_SCALE = 0.82;\n/** Lying idle pose: root offset / extra rotation, and catRoot-local paw rests (one over the head, one toward the viewer). */\nconst SPRAWL = {\n  x: 0.86, y: 0.42, z: 0.02, rx: -0.8, ry: 0.1, rz: 1.6,\n  headYaw: 0.15,\n  footX: -0.1, footY: 0.03, footZ: 0.02, footRx: 0.9,\n};\nconst SHADOW_FLAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));\nconst SPRAWL_PAW_L = new THREE.Vector3(-0.9, 1.1, 0.5);\nconst SPRAWL_PAW_R = new THREE.Vector3(0.5, 1.75, 0.3);\nconst BODY_H = 1.98;\nconst HEAD_CY = 1.56;\n\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "        float eyelinerTailMask = 0.0;\n        float effCross = max(uCross, uRestCross);\n\n        if (uEyeliner > 0.5 && uDizzy < 0.5 && effCross <= 0.01 && uRestSquint <= 0.01) {\n          float oxC = clamp(ox, -1.04, 1.04);\n          float upperArch = 0.78 + 0.18 * oxC - 0.68 * oxC * oxC;\n\n",
+  "new": "        float eyelinerTailMask = 0.0;\n        float effCross = max(uCross, uRestCross);\n\n        if (uEyeliner > 1.5 && uDizzy < 0.5) {\n          // Pointed almond eye: heavy tapered upper lid drooping into both corners, thin lower line\n          float k = clamp(ox / 1.22, -1.0, 1.0);\n          float bow = 1.0 - k * k;\n          float upY = -0.30 + 1.06 * pow(bow, 0.62) + 0.06 * k;\n          float loY = -0.30 - 0.46 * bow + 0.06 * k;\n          float inX = 1.0 - smoothstep(1.20, 1.24, abs(ox));\n          outerMask = smoothstep(loY - aa, loY + aa, p.y) * (1.0 - smoothstep(upY - aa, upY + aa, p.y)) * inX;\n          float lidW = 0.07 + 0.17 * bow;\n          float lid = smoothstep(upY - lidW * 0.55 - aa, upY - lidW * 0.55 + aa, p.y)\n                    * (1.0 - smoothstep(upY + lidW - aa, upY + lidW + aa, p.y));\n          float low = 1.0 - smoothstep(0.030, 0.030 + aa * 1.5, abs(p.y - loY));\n          // Flick below each corner, longer on the outer side\n          float fx = abs(ox) - 1.12;\n          float flick = (1.0 - smoothstep(0.05 - aa, 0.05 + aa, abs(p.y + 0.30 - 0.06 * sign(ox) + fx * 0.75)))\n                      * step(0.0, fx) * (1.0 - smoothstep(0.16, 0.20, fx));\n          eyelinerTailMask = max(max(lid, low) * inX, flick);\n          lashMask = max(lashMask, eyelinerTailMask);\n        } else if (uEyeliner > 0.5 && uDizzy < 0.5 && effCross <= 0.01 && uRestSquint <= 0.01) {\n          float oxC = clamp(ox, -1.04, 1.04);\n          float upperArch = 0.78 + 0.18 * oxC - 0.68 * oxC * oxC;\n\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "        float pupilClipHi = (uPupilShape > 0.5 && uPupilShape < 1.5) ? 0.98 : 0.96;\n        float pupilMask = (1.0 - smoothstep(1.0 - paa, 1.0 + paa, pr)) * (1.0 - smoothstep(pupilClipLo, pupilClipHi, r));\n        col = mix(col, uPupilCol, pupilMask);\n\n        col *= (1.0 - lidShadow);\n\n",
+  "new": "        float pupilClipHi = (uPupilShape > 0.5 && uPupilShape < 1.5) ? 0.98 : 0.96;\n        float pupilMask = (1.0 - smoothstep(1.0 - paa, 1.0 + paa, pr)) * (1.0 - smoothstep(pupilClipLo, pupilClipHi, r));\n        col = mix(col, uPupilCol, pupilMask);\n        if (uEyeliner > 1.5) col = mix(col, uLashCol, pupilMask * smoothstep(0.76, 0.84, pr));\n\n        col *= (1.0 - lidShadow);\n\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "  private tailHidden = false;\n  private tailStyle: 'classic' | 'plume' = 'classic';\n  private eyeEyeliner = false;\n  private cheekTuftsGeo!: THREE.BufferGeometry;\n  private cheekTuftsMesh!: THREE.Mesh;\n  private neckRuffGeo!: THREE.BufferGeometry;\n",
+  "new": "  private tailHidden = false;\n  private tailStyle: 'classic' | 'plume' = 'classic';\n  private eyeEyeliner = false;\n  private eyeAlmond = false;\n  private cheekTuftsGeo!: THREE.BufferGeometry;\n  private cheekTuftsMesh!: THREE.Mesh;\n  private neckRuffGeo!: THREE.BufferGeometry;\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "  // Head mount tracks exact head pivot inside the continuous one-piece body mesh\n  private readonly headMount = new THREE.Group();\n  private readonly headsetGroup = new THREE.Group();\n  private readonly headsetShaderMats: THREE.ShaderMaterial[] = [];\n  private readonly headsetLedMat = new THREE.MeshBasicMaterial({ color: '#d4f53d' });\n  private readonly headsetMicLedMat = new THREE.MeshBasicMaterial({ color: '#52f7d4' });\n",
+  "new": "  // Head mount tracks exact head pivot inside the continuous one-piece body mesh\n  private readonly headMount = new THREE.Group();\n  private readonly headsetGroup = new THREE.Group();\n  private earbudsGroup: THREE.Group | null = null;\n  private musicPlaying = false;\n  private readonly headsetShaderMats: THREE.ShaderMaterial[] = [];\n  private readonly headsetLedMat = new THREE.MeshBasicMaterial({ color: '#d4f53d' });\n  private readonly headsetMicLedMat = new THREE.MeshBasicMaterial({ color: '#52f7d4' });\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "  private squintAmt = 0;\n  private asleep = false;\n  private sleepAmt = 0;\n  private wakeAt = -100;\n  private nextBlink = 2.8;\n  private nextZ = 0;\n",
+  "new": "  private squintAmt = 0;\n  private asleep = false;\n  private sleepAmt = 0;\n  /** Eased weight of the lying-on-back idle pose (skins with `idlePose: 'sprawl'`). */\n  private sprawlAmt = 0;\n  private readonly tmpShadowInv = new THREE.Matrix4();\n  private wakeAt = -100;\n  private nextBlink = 2.8;\n  private nextZ = 0;\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
   "old": "  private scarfKnittingProps3d: ScarfKnittingProps3D | null = null;\n  private santaHat3d: WearableSantaHat3D | null = null;\n  private christmasScarf3d: WearableChristmasScarf3D | null = null;\n  private knittingPersisted: KnittingPersistedState = { ...DEFAULT_KNITTING_PERSISTED };\n  private knittingProject: KnittingProject = 'hat';\n  private knittingActive = false;\n",
   "new": "  private scarfKnittingProps3d: ScarfKnittingProps3D | null = null;\n  private santaHat3d: WearableSantaHat3D | null = null;\n  private christmasScarf3d: WearableChristmasScarf3D | null = null;\n  private socksKnittingProps3d: SocksKnittingProps3D | null = null;\n  private matKnittingProps3d: MatKnittingProps3D | null = null;\n  private knittedSocks3d: WearableKnittedSocks3D | null = null;\n  private knittedMat3d: WearableKnittedMat3D | null = null;\n  private knittingPersisted: KnittingPersistedState = { ...DEFAULT_KNITTING_PERSISTED };\n  private knittingProject: KnittingProject = 'hat';\n  private knittingActive = false;\n"
  },
@@ -261,6 +311,26 @@
  },
  {
   "file": "src/catEngine3d.ts",
+  "old": "    this.tailFluffy = Boolean(skin.tailFluffy);\n    this.tailHidden = Boolean(skin.tailHidden);\n    this.tailStyle = skin.tailStyle === 'plume' ? 'plume' : 'classic';\n    this.eyeEyeliner = Boolean(skin.eyeEyeliner);\n    if (this.tailHidden) {\n      this.tailTap.down = false;\n      this.tailTap.reach = 0;\n",
+  "new": "    this.tailFluffy = Boolean(skin.tailFluffy);\n    this.tailHidden = Boolean(skin.tailHidden);\n    this.tailStyle = skin.tailStyle === 'plume' ? 'plume' : 'classic';\n    this.eyeAlmond = skin.eyeStyle === 'almond';\n    this.eyeEyeliner = Boolean(skin.eyeEyeliner) || this.eyeAlmond;\n    if (this.tailHidden) {\n      this.tailTap.down = false;\n      this.tailTap.reach = 0;\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "      contour.eyeAspect.toFixed(3),\n      contour.eyeSpacing.toFixed(3),\n      contour.eyeOffsetY.toFixed(3),\n      this.eyeEyeliner ? '1' : '0',\n      contour.noseShape,\n      contour.noseScale.toFixed(3),\n      contour.noseOffsetY.toFixed(3),\n",
+  "new": "      contour.eyeAspect.toFixed(3),\n      contour.eyeSpacing.toFixed(3),\n      contour.eyeOffsetY.toFixed(3),\n      this.eyeAlmond ? '2' : this.eyeEyeliner ? '1' : '0',\n      contour.noseShape,\n      contour.noseScale.toFixed(3),\n      contour.noseOffsetY.toFixed(3),\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "    this.eyePatchRy = EYE_MAX_RY * Math.max(1.0, eScale * eAspect * 1.05) * linerPadY;\n    const lyEye = 0.105 - contour.eyeOffsetY * 0.085;\n    const bScale = contour.blushScale;\n\n    for (const e of this.eyes) {\n      const lx = e.s * 0.232 * contour.eyeSpacing;\n",
+  "new": "    this.eyePatchRy = EYE_MAX_RY * Math.max(1.0, eScale * eAspect * 1.05) * linerPadY;\n    const lyEye = 0.105 - contour.eyeOffsetY * 0.085;\n    const bScale = contour.blushScale;\n    const almond = this.eyeAlmond;\n\n    for (const e of this.eyes) {\n      const lx = e.s * 0.232 * contour.eyeSpacing;\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "      const arcHalf = 0.132 * eScale;\n      e.closedArcTube.update(\n        (t, out) => {\n          const x = lx + mix(-arcHalf, arcHalf, t);\n          const y = ly - 0.042 * eScale * Math.sin(t * Math.PI);\n          out.set(x, y, this.surfaceZ(x, y) + 0.028);\n        },\n        (t) => 0.012 + 0.005 * Math.sin(t * Math.PI),\n      );\n\n      e.squintSlitTube.update(\n",
+  "new": "      const arcHalf = 0.132 * eScale;\n      e.closedArcTube.update(\n        (t, out) => {\n          const x = lx + mix(-arcHalf, arcHalf, t) * (almond ? 1.25 : 1);\n          const y = almond\n            ? ly + 0.035 * Math.sin(t * Math.PI) - e.s * (t - 0.5) * 0.07\n            : ly - 0.042 * eScale * Math.sin(t * Math.PI);\n          out.set(x, y, this.surfaceZ(x, y) + 0.028);\n        },\n        (t) => (almond ? 0.006 + 0.014 * Math.sin(t * Math.PI) : 0.012 + 0.005 * Math.sin(t * Math.PI)),\n      );\n\n      e.squintSlitTube.update(\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
   "old": "      this.christmasScarf3d.dispose();\n      this.christmasScarf3d = null;\n    }\n    const crownGeos = new Set<THREE.BufferGeometry>();\n    const crownMats = new Set<THREE.Material>();\n    const crownTexs = new Set<THREE.Texture>();\n",
   "new": "      this.christmasScarf3d.dispose();\n      this.christmasScarf3d = null;\n    }\n    if (this.socksKnittingProps3d) {\n      this.scene.remove(this.socksKnittingProps3d.root);\n      this.socksKnittingProps3d.dispose();\n      this.socksKnittingProps3d = null;\n    }\n    if (this.matKnittingProps3d) {\n      this.scene.remove(this.matKnittingProps3d.root);\n      this.matKnittingProps3d.dispose();\n      this.matKnittingProps3d = null;\n    }\n    if (this.knittedSocks3d) {\n      this.knittedSocks3d.dispose();\n      this.knittedSocks3d = null;\n    }\n    if (this.knittedMat3d) {\n      this.knittedMat3d.dispose();\n      this.knittedMat3d = null;\n    }\n    const crownGeos = new Set<THREE.BufferGeometry>();\n    const crownMats = new Set<THREE.Material>();\n    const crownTexs = new Set<THREE.Texture>();\n"
  },
@@ -268,6 +338,16 @@
   "file": "src/catEngine3d.ts",
   "old": "      this.agentThinking ||\n      this.elapsed < this.santaHatPopUntil ||\n      this.elapsed < this.christmasScarfPopUntil ||\n      (this.privacyClose > 0.01 && this.privacyClose < 0.99) ||\n      (this.privacyMode && this.elapsed - this.privacyTypingAt < 0.5) ||\n      headsetSettling ||\n",
   "new": "      this.agentThinking ||\n      this.elapsed < this.santaHatPopUntil ||\n      this.elapsed < this.christmasScarfPopUntil ||\n      this.elapsed < this.knittedSocksPopUntil ||\n      this.elapsed < this.knittedMatPopUntil ||\n      (this.privacyClose > 0.01 && this.privacyClose < 0.99) ||\n      (this.privacyMode && this.elapsed - this.privacyTypingAt < 0.5) ||\n      headsetSettling ||\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "      e.mat.uniforms.uEyelinerAmt.value = p.eyelinerAmt ?? 0;\n      e.mat.uniforms.uPupilShape.value = pupilShapeCode;\n      e.mat.uniforms.uIs3D.value = this.renderStyle === '3d' ? 1.0 : 0.0;\n      e.mat.uniforms.uLimbalAmt.value = p.isDarkFur ? 0.22 : 0.56;\n      e.mat.uniforms.uEyeliner.value = this.eyeEyeliner ? 1.0 : 0.0;\n    }\n    this.wakeRendering();\n  }\n",
+  "new": "      e.mat.uniforms.uEyelinerAmt.value = p.eyelinerAmt ?? 0;\n      e.mat.uniforms.uPupilShape.value = pupilShapeCode;\n      e.mat.uniforms.uIs3D.value = this.renderStyle === '3d' ? 1.0 : 0.0;\n      e.mat.uniforms.uLimbalAmt.value = this.eyeAlmond ? 0 : p.isDarkFur ? 0.22 : 0.56;\n      e.mat.uniforms.uEyeliner.value = this.eyeAlmond ? 2.0 : this.eyeEyeliner ? 1.0 : 0.0;\n    }\n    this.wakeRendering();\n  }\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "      scruffSwing: this.scruffSwing,\n      rootPitch: (twP?.rootPitch ?? 0) * twW,\n    });\n  }\n\n  public setHeadphones(active: boolean): void {\n",
+  "new": "      scruffSwing: this.scruffSwing,\n      rootPitch: (twP?.rootPitch ?? 0) * twW,\n    });\n  }\n\n  /** Skins with `musicHeadphones` wear white wired earbuds while the system plays music. */\n  public setMusicPlaying(active: boolean): void {\n    if (active === this.musicPlaying) return;\n    this.musicPlaying = active;\n    this.wakeRendering();\n  }\n\n  private buildEarbuds(): THREE.Group {\n    const g = new THREE.Group();\n    const white = createHeadsetMaterial('#dde4ee', 0.4, 0.3, '#9fb0c8');\n    const cord = createHeadsetMaterial('#c9d0da', 0.12, 0.2, '#8d9bb0');\n    const add = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number): THREE.Mesh => {\n      const m = new THREE.Mesh(geo, mat);\n      m.position.set(x, y, z);\n      g.add(m);\n      return m;\n    };\n    const joint = new THREE.Vector3(0, -0.60, 0.70);\n    for (const s of [-1, 1]) {\n      const bud = add(new THREE.SphereGeometry(0.075, 20, 16), white, s * 0.40, 0.35, 0.22);\n      bud.scale.set(0.85, 1.2, 0.9);\n      const stem = add(new THREE.CapsuleGeometry(0.03, 0.12, 6, 12), white, s * 0.44, 0.24, 0.25);\n      stem.rotation.z = s * 0.22;\n      const path = new THREE.CatmullRomCurve3([\n        new THREE.Vector3(s * 0.455, 0.18, 0.25),\n        new THREE.Vector3(s * 0.62, -0.02, 0.28),\n        new THREE.Vector3(s * 0.52, -0.24, 0.42),\n        new THREE.Vector3(s * 0.22, -0.44, 0.62),\n        joint,\n      ]);\n      add(new THREE.TubeGeometry(path, 40, 0.015, 8), cord, 0, 0, 0);\n    }\n    add(new THREE.CapsuleGeometry(0.03, 0.04, 6, 12), white, joint.x, joint.y, joint.z);\n    const tail = new THREE.CatmullRomCurve3([\n      joint,\n      new THREE.Vector3(0.02, -0.85, 0.78),\n      new THREE.Vector3(0.10, -1.12, 0.80),\n      new THREE.Vector3(0.24, -1.36, 0.74),\n    ]);\n    add(new THREE.TubeGeometry(tail, 30, 0.015, 8), cord, 0, 0, 0);\n    this.headMount.add(g);\n    return g;\n  }\n\n  public setHeadphones(active: boolean): void {\n"
  },
  {
   "file": "src/catEngine3d.ts",
@@ -316,8 +396,13 @@
  },
  {
   "file": "src/catEngine3d.ts",
-  "old": "\n    if (!this.asleep && !this.knittingActive && !this.privacyMode && !blockingSleep) {\n      const unfinished =\n        !this.knittingPersisted.santaHatUnlocked || !this.knittingPersisted.christmasScarfUnlocked;\n      const canKnit =\n        this.knittingPersisted.enabled &&\n        (unfinished || !this.knittingFinishedThisIdle) &&\n",
-  "new": "\n    if (!this.asleep && !this.knittingActive && !this.privacyMode && !blockingSleep) {\n      const unfinished =\n        !this.knittingPersisted.santaHatUnlocked ||\n        !this.knittingPersisted.christmasScarfUnlocked ||\n        !this.knittingPersisted.socksUnlocked ||\n        !this.knittingPersisted.matUnlocked;\n      const canKnit =\n        this.knittingPersisted.enabled &&\n        (unfinished || !this.knittingFinishedThisIdle) &&\n"
+  "old": "    this.updateTreatState3D(dt, t);\n\n    const knitAfterSec = 10;\n    const sleepAfterSec = this.embedded ? 20 : 28;\n    const idleSec = t - this.lastInput;\n    const blockingSleep =\n      this.agentThinking ||\n",
+  "new": "    this.updateTreatState3D(dt, t);\n\n    const knitAfterSec = 10;\n    const sprawler = this.currentSkin?.idlePose === 'sprawl' && !this.activeCustomAdapter;\n    const sleepAfterSec = sprawler ? 10 : this.embedded ? 20 : 28;\n    const idleSec = t - this.lastInput;\n    const blockingSleep =\n      this.agentThinking ||\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "\n    if (!this.asleep && !this.knittingActive && !this.privacyMode && !blockingSleep) {\n      const unfinished =\n        !this.knittingPersisted.santaHatUnlocked || !this.knittingPersisted.christmasScarfUnlocked;\n      const canKnit =\n        this.knittingPersisted.enabled &&\n        (unfinished || !this.knittingFinishedThisIdle) &&\n        !blockingKnit;\n      // Unfinished Santa Hat or Christmas Scarf: start knitting after 10s of idle and NEVER fall asleep until done!\n      if (unfinished && canKnit && idleSec > knitAfterSec) {\n",
+  "new": "\n    if (!this.asleep && !this.knittingActive && !this.privacyMode && !blockingSleep) {\n      const unfinished =\n        !this.knittingPersisted.santaHatUnlocked ||\n        !this.knittingPersisted.christmasScarfUnlocked ||\n        !this.knittingPersisted.socksUnlocked ||\n        !this.knittingPersisted.matUnlocked;\n      const canKnit =\n        this.knittingPersisted.enabled &&\n        (unfinished || !this.knittingFinishedThisIdle) &&\n        !sprawler && // lies down instead; knitting still starts from the menu button\n        !blockingKnit;\n      // Unfinished Santa Hat or Christmas Scarf: start knitting after 10s of idle and NEVER fall asleep until done!\n      if (unfinished && canKnit && idleSec > knitAfterSec) {\n"
  },
  {
   "file": "src/catEngine3d.ts",
@@ -331,8 +416,58 @@
  },
  {
   "file": "src/catEngine3d.ts",
-  "old": "        scruffAmt: this.scruffAmt,\n        typingExcite: this.excite,\n        contour: this.currentContour,\n        renderStyle: this.renderStyle,\n      });\n    }\n",
-  "new": "        scruffAmt: this.scruffAmt,\n        typingExcite: this.excite,\n        contour: this.currentContour,\n        renderStyle: this.renderStyle,\n      });\n    }\n    if (this.knittedSocks3d) {\n      this.knittedSocks3d.update({\n        dt,\n        worn: this.isKnittedSocksRenderedNow(),\n        renderStyle: this.renderStyle,\n      });\n    }\n    if (this.knittedMat3d) {\n      this.knittedMat3d.update({\n        dt,\n        visible: this.isKnittedMatRenderedNow() && peek < 0.3 && !this.privacyMode && !this.treatActive,\n        squash: this.sleepAmt,\n        renderStyle: this.renderStyle,\n      });\n    }\n"
+  "old": "        : 0;\n    this.sleepAmt += (wantSleep - this.sleepAmt) * approach(wantSleep ? 1.5 : 6.5, dt);\n    if (this.sleepAmt < 0.002 && !wantSleep) this.sleepAmt = 0;\n\n    this.privacyClose += ((this.privacyMode ? 1 : 0) - this.privacyClose) * approach(14, dt);\n\n",
+  "new": "        : 0;\n    this.sleepAmt += (wantSleep - this.sleepAmt) * approach(wantSleep ? 1.5 : 6.5, dt);\n    if (this.sleepAmt < 0.002 && !wantSleep) this.sleepAmt = 0;\n    this.sprawlAmt = sprawler ? smoothstep(0.05, 0.92, this.sleepAmt) : 0;\n    const seatSleep = this.sleepAmt * (1 - this.sprawlAmt);\n\n    this.privacyClose += ((this.privacyMode ? 1 : 0) - this.privacyClose) * approach(14, dt);\n\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "                this.kneadAmt * 0.06 +\n                (petActive ? -0.05 : 0)) + (duo?.hunchZ ?? 0);\n    const targetSquash =\n      (this.sleepAmt * 0.20 +\n        (petActive ? 0.06 : 0) +\n        this.dozeNod * 0.07 -\n        curious * 0.04 -\n",
+  "new": "                this.kneadAmt * 0.06 +\n                (petActive ? -0.05 : 0)) + (duo?.hunchZ ?? 0);\n    const targetSquash =\n      (seatSleep * 0.20 +\n        (petActive ? 0.06 : 0) +\n        this.dozeNod * 0.07 -\n        curious * 0.04 -\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "    this.bend.z = this.sHunch.step(targetHunch * peekCalm, dt) * peekCalm * (1 - chinRest) + 0.05 * chinRest + twPose.bendZ * twW;\n    this.bend.squash = this.sSquash.step(targetSquash, dt) + twPose.squash * twW;\n    this.bend.bellySwell =\n      (this.sleepAmt * 0.095 - scruff * 0.16 - this.stretchAmt * 0.05) * peekCalm +\n      twPose.bellySwell * twW;\n\n    // Lift gently within top frustum headroom & true scruff-pivoted pendulum-swing when scruffed,\n",
+  "new": "    this.bend.z = this.sHunch.step(targetHunch * peekCalm, dt) * peekCalm * (1 - chinRest) + 0.05 * chinRest + twPose.bendZ * twW;\n    this.bend.squash = this.sSquash.step(targetSquash, dt) + twPose.squash * twW;\n    this.bend.bellySwell =\n      (seatSleep * 0.095 - scruff * 0.16 - this.stretchAmt * 0.05) * peekCalm +\n      twPose.bellySwell * twW;\n\n    // Lift gently within top frustum headroom & true scruff-pivoted pendulum-swing when scruffed,\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "    const baseRootY = this.homePos.y + scruff * 0.08 + (1 - Math.cos(scruffRotZ)) * 0.55 + twPose.rootOffsetY * twW;\n    const baseRootZ = this.homePos.z;\n\n    const peekEdgeSign = this.peekVisualEdge === 'left' ? -1 : 1;\n    const peekInwardDir = -peekEdgeSign;\n    const peekHeadY = this.camAnchor.y + 0.08;\n",
+  "new": "    const baseRootY = this.homePos.y + scruff * 0.08 + (1 - Math.cos(scruffRotZ)) * 0.55 + twPose.rootOffsetY * twW;\n    const baseRootZ = this.homePos.z;\n\n    const sprawl = this.sprawlAmt * peekCalm * (1 - chinRest);\n    const peekEdgeSign = this.peekVisualEdge === 'left' ? -1 : 1;\n    const peekInwardDir = -peekEdgeSign;\n    const peekHeadY = this.camAnchor.y + 0.08;\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "        baseRotZ * (1 - chinRest) + this.chinRestRideRoll * 0.32 * chinRest,\n        'YXZ',\n      );\n    }\n    const scruffSwingClamped = clamp(this.scruffSwing, -1.6, 1.6);\n    const mouseTiltSin = Math.sin(mouseTiltZ) * (1 - scruff);\n",
+  "new": "        baseRotZ * (1 - chinRest) + this.chinRestRideRoll * 0.32 * chinRest,\n        'YXZ',\n      );\n      if (sprawl > 0) {\n        // Topple onto the back along the desk: head to the viewer's left, belly up and toward the camera\n        this.catRoot.position.x += SPRAWL.x * sprawl;\n        this.catRoot.position.y += SPRAWL.y * sprawl;\n        this.catRoot.position.z += SPRAWL.z * sprawl;\n        this.catRoot.rotation.x += SPRAWL.rx * sprawl;\n        this.catRoot.rotation.y += SPRAWL.ry * sprawl;\n        this.catRoot.rotation.z += SPRAWL.rz * sprawl;\n      }\n    }\n    const scruffSwingClamped = clamp(this.scruffSwing, -1.6, 1.6);\n    const mouseTiltSin = Math.sin(mouseTiltZ) * (1 - scruff);\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "    this.catShadow.position.y = 0.003 + Math.max(0, -twPose.torsoStretchY * twW * 0.92);\n    this.catShadow.scale.setScalar(1 - twPose.torsoSlim * twW * 0.35);\n    this.catShadow.rotation.set(-Math.PI / 2, 0, -mouseTiltZ * (1 - scruff));\n    const hpSlim = 1 - twPose.torsoSlim * twW * 0.72;\n    const hpStretchY = -twPose.torsoStretchY * twW * 0.94;\n    const hpRumpZ = -twPose.torsoRumpLift * twW * 0.85;\n",
+  "new": "    this.catShadow.position.y = 0.003 + Math.max(0, -twPose.torsoStretchY * twW * 0.92);\n    this.catShadow.scale.setScalar(1 - twPose.torsoSlim * twW * 0.35);\n    this.catShadow.rotation.set(-Math.PI / 2, 0, -mouseTiltZ * (1 - scruff));\n    this.catShadow.position.z = 0.02;\n    if (sprawl > 0) {\n      // Keep the contact shadow flat on the desk although its parent has toppled over\n      this.catRoot.updateMatrix();\n      this.catShadow.position\n        .set(this.homePos.x, 0.004, this.homePos.z + 0.1)\n        .applyMatrix4(this.tmpShadowInv.copy(this.catRoot.matrix).invert());\n      this.catShadow.quaternion.copy(this.catRoot.quaternion).invert().multiply(SHADOW_FLAT);\n      this.catShadow.scale.x *= 1 + 0.2 * sprawl;\n    }\n    const hpSlim = 1 - twPose.torsoSlim * twW * 0.72;\n    const hpStretchY = -twPose.torsoStretchY * twW * 0.94;\n    const hpRumpZ = -twPose.torsoRumpLift * twW * 0.85;\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "      );\n      hp.mesh.rotation.x = scruff * 0.45 + chinRest * 0.32;\n      hp.mesh.rotation.z = scruff * scruffSwingClamped * 0.14 - mouseTiltZ * (1 - scruff);\n    }\n\n    // 5) Head pose & silky eye tracking (eye-centered radial vector in 'window' mode so tiny\n",
+  "new": "      );\n      hp.mesh.rotation.x = scruff * 0.45 + chinRest * 0.32;\n      hp.mesh.rotation.z = scruff * scruffSwingClamped * 0.14 - mouseTiltZ * (1 - scruff);\n      if (sprawl > 0) {\n        const side = Math.sign(hp.baseX);\n        hp.mesh.position.x += side * SPRAWL.footX * sprawl;\n        hp.mesh.position.y += SPRAWL.footY * sprawl;\n        hp.mesh.position.z += SPRAWL.footZ * sprawl;\n        hp.mesh.rotation.x += SPRAWL.footRx * sprawl;\n      }\n    }\n\n    // 5) Head pose & silky eye tracking (eye-centered radial vector in 'window' mode so tiny\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "      targetPitch = clamp(-0.04 - this.teaserWandGazeYUp * 0.14, -0.32, 0.24);\n      targetRoll = clamp(this.teaserWandGazeX * 0.06, -0.10, 0.10);\n    } else if (this.asleep) {\n      targetPitch = 0.16;\n      targetRoll = 0.08;\n    } else if (scruff > 0.15) {\n      targetPitch = -0.08;\n      targetRoll = -this.scruffSwing * 0.10 * scruff;\n",
+  "new": "      targetPitch = clamp(-0.04 - this.teaserWandGazeYUp * 0.14, -0.32, 0.24);\n      targetRoll = clamp(this.teaserWandGazeX * 0.06, -0.10, 0.10);\n    } else if (this.asleep) {\n      targetPitch = sprawler ? 0 : 0.16;\n      targetYaw = sprawler ? SPRAWL.headYaw : targetYaw;\n      targetRoll = sprawler ? 0 : 0.08;\n    } else if (scruff > 0.15) {\n      targetPitch = -0.08;\n      targetRoll = -this.scruffSwing * 0.10 * scruff;\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "        renderStyle: this.renderStyle,\n      });\n    }\n    if (!this.externalRenderHook || this.privacyMode || this.treatActive) {\n      this.updateNameTag3D(dt);\n    }\n",
+  "new": "        renderStyle: this.renderStyle,\n      });\n    }\n    if (this.knittedSocks3d) {\n      this.knittedSocks3d.update({\n        dt,\n        worn: this.isKnittedSocksRenderedNow(),\n        renderStyle: this.renderStyle,\n      });\n    }\n    if (this.knittedMat3d) {\n      this.knittedMat3d.update({\n        dt,\n        visible: this.isKnittedMatRenderedNow() && peek < 0.3 && !this.privacyMode && !this.treatActive,\n        squash: this.sleepAmt,\n        renderStyle: this.renderStyle,\n      });\n    }\n    if (!this.externalRenderHook || this.privacyMode || this.treatActive) {\n      this.updateNameTag3D(dt);\n    }\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "        Math.max(this.yawnAmt, this.tailYowlAmt * 0.85) * 0.014 +\n        treatSniff;\n    }\n\n    // 5b) Smooth drop-on gaming headset animation + reactive KuroCat-lime/cyan RGB earcup glow!\n    const hsVal = clamp(this.sHeadset.step(this.headsetOn ? 1 : 0, dt), 0, 1.18);\n",
+  "new": "        Math.max(this.yawnAmt, this.tailYowlAmt * 0.85) * 0.014 +\n        treatSniff;\n    }\n\n    // Earbuds of music-loving skins; the gaming headset takes priority\n    const buds = this.musicPlaying && !this.headsetOn && Boolean(this.currentSkin?.musicHeadphones) && !this.activeCustomAdapter;\n    if (buds && !this.earbudsGroup) this.earbudsGroup = this.buildEarbuds();\n    if (this.earbudsGroup) this.earbudsGroup.visible = buds;\n\n    // 5b) Smooth drop-on gaming headset animation + reactive KuroCat-lime/cyan RGB earcup glow!\n    const hsVal = clamp(this.sHeadset.step(this.headsetOn ? 1 : 0, dt), 0, 1.18);\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "\n      const tuckChubby = this.currentContour.bodyChubbiness;\n      this.tmpPawLocal.set(paw.side * 0.24 * tuckChubby, 0.16 - this.sleepAmt * 0.06, 0.56 * tuckChubby);\n      const tuckHome = this.attachLocal(this.tmpPawLocal, this.tmpV3);\n\n      if (activeForDuo && duoPawTarget) {\n",
+  "new": "\n      const tuckChubby = this.currentContour.bodyChubbiness;\n      this.tmpPawLocal.set(paw.side * 0.24 * tuckChubby, 0.16 - this.sleepAmt * 0.06, 0.56 * tuckChubby);\n      if (this.sprawlAmt > 0) this.tmpPawLocal.lerp(isLeft ? SPRAWL_PAW_L : SPRAWL_PAW_R, this.sprawlAmt);\n      const tuckHome = this.attachLocal(this.tmpPawLocal, this.tmpV3);\n\n      if (activeForDuo && duoPawTarget) {\n"
  },
  {
   "file": "src/catEngine3d.ts",
@@ -348,6 +483,16 @@
   "file": "src/catEngine3d.ts",
   "old": "          });\n        }\n      } else {\n        if (this.scarfKnittingProps3d) this.scarfKnittingProps3d.root.visible = false;\n        if (this.knittingProps3d) {\n          const progress = clamp(this.knittingPersisted.totalSeconds / KNITTING_TARGET_SECONDS, 0, 1);\n          this.knittingProps3d.update({\n",
   "new": "          });\n        }\n      } else {\n        if (this.knittingProps3d) {\n          const progress = clamp(this.knittingPersisted.totalSeconds / KNITTING_TARGET_SECONDS, 0, 1);\n          this.knittingProps3d.update({\n"
+ },
+ {
+  "file": "src/catSkins.ts",
+  "old": "  eyeCatchlight?: boolean;\n  eyeCatchlightStyle?: CatEyeCatchlightStyle;\n  eyeEyeliner?: boolean;\n  eyeRimColor?: string;\n  squintColor?: string;\n  squintGlowColor?: string;\n",
+  "new": "  eyeCatchlight?: boolean;\n  eyeCatchlightStyle?: CatEyeCatchlightStyle;\n  eyeEyeliner?: boolean;\n  /** 'almond' = pointed white eyes under a heavy black upper lid. */\n  eyeStyle?: 'almond';\n  eyeRimColor?: string;\n  squintColor?: string;\n  squintGlowColor?: string;\n"
+ },
+ {
+  "file": "src/catSkins.ts",
+  "old": "  bodyChubbiness?: number;\n\n  spots?: CatSpot[];\n}\n\nexport interface ResolvedSkin {\n",
+  "new": "  bodyChubbiness?: number;\n\n  spots?: CatSpot[];\n\n  /** 'sprawl' = lies on its back when idle instead of sitting asleep. */\n  idlePose?: 'sprawl';\n  /** Puts white wired earbuds in by itself while music plays (independent of the gaming headset). */\n  musicHeadphones?: boolean;\n}\n\nexport interface ResolvedSkin {\n"
  },
  {
   "file": "src/christmasScarf3d.ts",
@@ -536,6 +681,16 @@
  },
  {
   "file": "src/main.ts",
+  "old": "});\nlet privacyActive = false;\nlet gameActive = false;\nlet gpuEcoActive = false;\nlet tabletActive = false;\nlet gamepadActive = false;\n",
+  "new": "});\nlet privacyActive = false;\nlet gameActive = false;\nlet musicActive = false;\nlet gpuEcoActive = false;\nlet tabletActive = false;\nlet gamepadActive = false;\n"
+ },
+ {
+  "file": "src/main.ts",
+  "old": "      : 'none';\n\n  engine3d.showKeyBubbles = settings.showKeyBubbles;\n  engine3d.setRenderStyle('3d');\n  ensureWardrobeAssetsLoaded();\n  if (activeCat && !engine3d.isHandoverActive()) {\n",
+  "new": "      : 'none';\n\n  engine3d.showKeyBubbles = settings.showKeyBubbles;\n  engine3d.setMusicPlaying(musicActive);\n  engine3d.setRenderStyle('3d');\n  ensureWardrobeAssetsLoaded();\n  if (activeCat && !engine3d.isHandoverActive()) {\n"
+ },
+ {
+  "file": "src/main.ts",
   "old": "  engine.setNightLampActive(companionNightLampActive, false);\n  engine.setSantaHatVisible(isSantaHatActive());\n  engine.setChristmasScarfVisible(isChristmasScarfActive());\n  engine.setEyeGazeMode(eyeGazeMode);\n  engine.setFpsCap(fpsCapNum);\n  engine.setPeekEdge(currentPeekEdge);\n",
   "new": "  engine.setNightLampActive(companionNightLampActive, false);\n  engine.setSantaHatVisible(isSantaHatActive());\n  engine.setChristmasScarfVisible(isChristmasScarfActive());\n  engine.setSocksVisible(isSocksActive());\n  engine.setMatVisible(isMatActive());\n  engine.setEyeGazeMode(eyeGazeMode);\n  engine.setFpsCap(fpsCapNum);\n  engine.setPeekEdge(currentPeekEdge);\n"
  },
@@ -551,8 +706,13 @@
  },
  {
   "file": "src/main.ts",
-  "old": "          santaHatUnlocked: true,\n          wearSantaHat: true,\n          santaHatBubbleDismissed: false,\n        };\n        applyExternalKnittingState(next);\n        persistKnittingState(true);\n",
-  "new": "          santaHatUnlocked: true,\n          wearSantaHat: true,\n          santaHatBubbleDismissed: false,\n        };\n        applyExternalKnittingState(next);\n        persistKnittingState(true);\n      } else if (q.get('socksBubble') === '1' || q.get('matBubble') === '1') {\n        const socksBubble = q.get('socksBubble') === '1';\n        const next: KnittingPersistedState = {\n          ...knittingPersisted,\n          totalSeconds: Math.max(knittingPersisted.totalSeconds, KNITTING_TARGET_SECONDS),\n          santaHatUnlocked: true,\n          santaHatBubbleDismissed: true,\n          scarfSeconds: KNITTING_SCARF_TARGET_SECONDS,\n          christmasScarfUnlocked: true,\n          christmasScarfBubbleDismissed: true,\n          socksSeconds: KNITTING_SOCKS_TARGET_SECONDS,\n          socksUnlocked: true,\n          wearSocks: true,\n          socksBubbleDismissed: !socksBubble,\n          matSeconds: socksBubble ? 0 : KNITTING_MAT_TARGET_SECONDS,\n          matUnlocked: !socksBubble,\n          wearMat: !socksBubble,\n          matBubbleDismissed: socksBubble,\n        };\n        applyExternalKnittingState(next);\n        persistKnittingState(true);\n"
+  "old": "        };\n        applyExternalKnittingState(next);\n        persistKnittingState(true);\n      } else if (q.get('scarfBubble') === '1') {\n        const next: KnittingPersistedState = {\n          ...knittingPersisted,\n",
+  "new": "        };\n        applyExternalKnittingState(next);\n        persistKnittingState(true);\n      } else if (q.get('socksBubble') === '1' || q.get('matBubble') === '1') {\n        const socksBubble = q.get('socksBubble') === '1';\n        const next: KnittingPersistedState = {\n          ...knittingPersisted,\n          totalSeconds: Math.max(knittingPersisted.totalSeconds, KNITTING_TARGET_SECONDS),\n          santaHatUnlocked: true,\n          santaHatBubbleDismissed: true,\n          scarfSeconds: KNITTING_SCARF_TARGET_SECONDS,\n          christmasScarfUnlocked: true,\n          christmasScarfBubbleDismissed: true,\n          socksSeconds: KNITTING_SOCKS_TARGET_SECONDS,\n          socksUnlocked: true,\n          wearSocks: true,\n          socksBubbleDismissed: !socksBubble,\n          matSeconds: socksBubble ? 0 : KNITTING_MAT_TARGET_SECONDS,\n          matUnlocked: !socksBubble,\n          wearMat: !socksBubble,\n          matBubbleDismissed: socksBubble,\n        };\n        applyExternalKnittingState(next);\n        persistKnittingState(true);\n      } else if (q.get('scarfBubble') === '1') {\n        const next: KnittingPersistedState = {\n          ...knittingPersisted,\n"
+ },
+ {
+  "file": "src/main.ts",
+  "old": "  (window as KuroWindowDispatchBridge).__kuroDispatchGamepad = handleKuroGamepad;\n\n  await Promise.all([\n    listen<{ active?: boolean; gameName?: string | null; needsAdmin?: boolean; gpuEco?: boolean }>('kuro-game-active', (ev) => {\n      sawGameActiveEvent = true;\n      const wasHeavy = gameActive || gpuEcoActive;\n",
+  "new": "  (window as KuroWindowDispatchBridge).__kuroDispatchGamepad = handleKuroGamepad;\n\n  await Promise.all([\n    listen<boolean>('kuro-music-active', (ev) => {\n      if (musicActive === ev.payload) return;\n      musicActive = ev.payload;\n      engine3d?.setMusicPlaying(musicActive);\n    }),\n    listen<{ active?: boolean; gameName?: string | null; needsAdmin?: boolean; gpuEco?: boolean }>('kuro-game-active', (ev) => {\n      sawGameActiveEvent = true;\n      const wasHeavy = gameActive || gpuEcoActive;\n"
  },
  {
   "file": "src/menuMain.ts",
@@ -1008,5 +1168,15 @@
   "file": "src/visit/visitTypes.ts",
   "old": "  nameTag: Partial<CatNameTagConfig>;\n  santaHat?: boolean;\n  christmasScarf?: boolean;\n  crown?: { visible: boolean; variant: 'gold' | 'diamond' | 'twin' };\n  /** Render dimension (`'2d'` or `'3d'`) so 2D cats render in flat-toon 2D style inside 3D co-op scenes. */\n  renderMode?: '2d' | '3d';\n",
   "new": "  nameTag: Partial<CatNameTagConfig>;\n  santaHat?: boolean;\n  christmasScarf?: boolean;\n  socks?: boolean;\n  knittedMat?: boolean;\n  crown?: { visible: boolean; variant: 'gold' | 'diamond' | 'twin' };\n  /** Render dimension (`'2d'` or `'3d'`) so 2D cats render in flat-toon 2D style inside 3D co-op scenes. */\n  renderMode?: '2d' | '3d';\n"
+ },
+ {
+  "file": "src/wardrobeCodec.ts",
+  "old": "  const writer = cs.writable.getWriter();\n  const copy = new Uint8Array(input.byteLength);\n  copy.set(input);\n  await writer.write(copy);\n  await writer.close();\n  const ab = await new Response(cs.readable).arrayBuffer();\n  return new Uint8Array(ab);\n}\n",
+  "new": "  const writer = cs.writable.getWriter();\n  const copy = new Uint8Array(input.byteLength);\n  copy.set(input);\n  // Not awaited: with nobody reading yet, backpressure would keep write() pending forever\n  void writer.write(copy).catch(() => {});\n  void writer.close().catch(() => {});\n  const ab = await new Response(cs.readable).arrayBuffer();\n  return new Uint8Array(ab);\n}\n"
+ },
+ {
+  "file": "src/wardrobeCodec.ts",
+  "old": "  const writer = ds.writable.getWriter();\n  const copy = new Uint8Array(input.byteLength);\n  copy.set(input);\n  await writer.write(copy);\n  await writer.close();\n  const ab = await new Response(ds.readable).arrayBuffer();\n  return new Uint8Array(ab);\n}\n",
+  "new": "  const writer = ds.writable.getWriter();\n  const copy = new Uint8Array(input.byteLength);\n  copy.set(input);\n  // Not awaited: with nobody reading yet, backpressure would keep write() pending forever\n  void writer.write(copy).catch(() => {});\n  void writer.close().catch(() => {});\n  const ab = await new Response(ds.readable).arrayBuffer();\n  return new Uint8Array(ab);\n}\n"
  }
 ]
