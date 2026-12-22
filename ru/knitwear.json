@@ -137,7 +137,7 @@
  {
   "file": "src-tauri/src/cats.rs",
   "old": "    // Torso chubbiness multiplier (0.80..=1.25, default 1.0)\n    #[serde(default, skip_serializing_if = \"Option::is_none\")]\n    pub body_chubbiness: Option<f64>,\n\n    // Unique pet birthmarks / patches\n    #[serde(default)]\n",
-  "new": "    // Torso chubbiness multiplier (0.80..=1.25, default 1.0)\n    #[serde(default, skip_serializing_if = \"Option::is_none\")]\n    pub body_chubbiness: Option<f64>,\n    // \"almond\" = pointed eyes under a heavy black lid\n    #[serde(default, skip_serializing_if = \"Option::is_none\")]\n    pub eye_style: Option<String>,\n    // \"sprawl\" = lies on its back when idle\n    #[serde(default, skip_serializing_if = \"Option::is_none\")]\n    pub idle_pose: Option<String>,\n    // Earbuds appear by themselves while music plays\n    #[serde(default, skip_serializing_if = \"Option::is_none\")]\n    pub music_headphones: Option<bool>,\n\n    // Unique pet birthmarks / patches\n    #[serde(default)]\n"
+  "new": "    // Torso chubbiness multiplier (0.80..=1.25, default 1.0)\n    #[serde(default, skip_serializing_if = \"Option::is_none\")]\n    pub body_chubbiness: Option<f64>,\n    // \"almond\" = pointed eyes under a heavy black lid\n    #[serde(default, skip_serializing_if = \"Option::is_none\")]\n    pub eye_style: Option<String>,\n    // \"cartoon\" = big head on a slim body with an ink outline\n    #[serde(default, skip_serializing_if = \"Option::is_none\")]\n    pub figure: Option<String>,\n    // \"sprawl\" = lies on its back when idle\n    #[serde(default, skip_serializing_if = \"Option::is_none\")]\n    pub idle_pose: Option<String>,\n    // Earbuds appear by themselves while music plays\n    #[serde(default, skip_serializing_if = \"Option::is_none\")]\n    pub music_headphones: Option<bool>,\n\n    // Unique pet birthmarks / patches\n    #[serde(default)]\n"
  },
  {
   "file": "src-tauri/src/lib.rs",
@@ -287,12 +287,12 @@
  {
   "file": "src/catEngine3d.ts",
   "old": "  private tailHidden = false;\n  private tailStyle: 'classic' | 'plume' = 'classic';\n  private eyeEyeliner = false;\n  private cheekTuftsGeo!: THREE.BufferGeometry;\n  private cheekTuftsMesh!: THREE.Mesh;\n  private neckRuffGeo!: THREE.BufferGeometry;\n",
-  "new": "  private tailHidden = false;\n  private tailStyle: 'classic' | 'plume' = 'classic';\n  private eyeEyeliner = false;\n  private eyeAlmond = false;\n  private cheekTuftsGeo!: THREE.BufferGeometry;\n  private cheekTuftsMesh!: THREE.Mesh;\n  private neckRuffGeo!: THREE.BufferGeometry;\n"
+  "new": "  private tailHidden = false;\n  private tailStyle: 'classic' | 'plume' = 'classic';\n  private eyeEyeliner = false;\n  private eyeAlmond = false;\n  private slimFigure = false;\n  private cheekTuftsGeo!: THREE.BufferGeometry;\n  private cheekTuftsMesh!: THREE.Mesh;\n  private neckRuffGeo!: THREE.BufferGeometry;\n"
  },
  {
   "file": "src/catEngine3d.ts",
-  "old": "  // Head mount tracks exact head pivot inside the continuous one-piece body mesh\n  private readonly headMount = new THREE.Group();\n  private readonly headsetGroup = new THREE.Group();\n  private readonly headsetShaderMats: THREE.ShaderMaterial[] = [];\n  private readonly headsetLedMat = new THREE.MeshBasicMaterial({ color: '#d4f53d' });\n  private readonly headsetMicLedMat = new THREE.MeshBasicMaterial({ color: '#52f7d4' });\n",
-  "new": "  // Head mount tracks exact head pivot inside the continuous one-piece body mesh\n  private readonly headMount = new THREE.Group();\n  private readonly headsetGroup = new THREE.Group();\n  private earbudsGroup: THREE.Group | null = null;\n  private musicPlaying = false;\n  /** Set by the piano / violin / drums stage while the cat performs. */\n  public instrumentActive = false;\n  private readonly headsetShaderMats: THREE.ShaderMaterial[] = [];\n  private readonly headsetLedMat = new THREE.MeshBasicMaterial({ color: '#d4f53d' });\n  private readonly headsetMicLedMat = new THREE.MeshBasicMaterial({ color: '#52f7d4' });\n"
+  "old": "  private earsHidden = false;\n  private readonly lickTongueMesh!: THREE.Mesh;\n  private readonly catShadow!: THREE.Mesh;\n  private readonly hindPaws: Array<{ mesh: THREE.Mesh; baseX: number; baseY: number; baseZ: number }> = [];\n  private readonly tailHitMeshes: THREE.Object3D[] = [];\n\n  // Head mount tracks exact head pivot inside the continuous one-piece body mesh\n  private readonly headMount = new THREE.Group();\n  private readonly headsetGroup = new THREE.Group();\n  private readonly headsetShaderMats: THREE.ShaderMaterial[] = [];\n  private readonly headsetLedMat = new THREE.MeshBasicMaterial({ color: '#d4f53d' });\n  private readonly headsetMicLedMat = new THREE.MeshBasicMaterial({ color: '#52f7d4' });\n",
+  "new": "  private earsHidden = false;\n  private readonly lickTongueMesh!: THREE.Mesh;\n  private readonly catShadow!: THREE.Mesh;\n  private readonly hindPaws: Array<{ mesh: THREE.Mesh; fullX: number; baseX: number; baseY: number; baseZ: number }> = [];\n  private readonly tailHitMeshes: THREE.Object3D[] = [];\n\n  // Head mount tracks exact head pivot inside the continuous one-piece body mesh\n  private readonly headMount = new THREE.Group();\n  private readonly headsetGroup = new THREE.Group();\n  private earbudsGroup: THREE.Group | null = null;\n  private musicPlaying = false;\n  /** Set by the piano / violin / drums stage while the cat performs. */\n  public instrumentActive = false;\n  private grooveAmt = 0;\n  /** Current head nod offsets while listening; the instrument stages add them to their own head pose. */\n  public readonly groove = { pitch: 0, roll: 0 };\n  private readonly headsetShaderMats: THREE.ShaderMaterial[] = [];\n  private readonly headsetLedMat = new THREE.MeshBasicMaterial({ color: '#d4f53d' });\n  private readonly headsetMicLedMat = new THREE.MeshBasicMaterial({ color: '#52f7d4' });\n"
  },
  {
   "file": "src/catEngine3d.ts",
@@ -311,13 +311,33 @@
  },
  {
   "file": "src/catEngine3d.ts",
-  "old": "    this.tailFluffy = Boolean(skin.tailFluffy);\n    this.tailHidden = Boolean(skin.tailHidden);\n    this.tailStyle = skin.tailStyle === 'plume' ? 'plume' : 'classic';\n    this.eyeEyeliner = Boolean(skin.eyeEyeliner);\n    if (this.tailHidden) {\n      this.tailTap.down = false;\n      this.tailTap.reach = 0;\n",
-  "new": "    this.tailFluffy = Boolean(skin.tailFluffy);\n    this.tailHidden = Boolean(skin.tailHidden);\n    this.tailStyle = skin.tailStyle === 'plume' ? 'plume' : 'classic';\n    this.eyeAlmond = skin.eyeStyle === 'almond';\n    this.eyeEyeliner = Boolean(skin.eyeEyeliner) || this.eyeAlmond;\n    if (this.tailHidden) {\n      this.tailTap.down = false;\n      this.tailTap.reach = 0;\n"
+  "old": "      hp.position.set(bx, by, bz);\n      hp.rotation.y = s * 0.24;\n      this.catRoot.add(hp);\n      this.hindPaws.push({ mesh: hp, baseX: bx, baseY: by, baseZ: bz });\n    }\n\n    // 3) Optional 3D Collar + Swinging Gold Bell (off by default to stay 100% pure original KuroCat!)\n",
+  "new": "      hp.position.set(bx, by, bz);\n      hp.rotation.y = s * 0.24;\n      this.catRoot.add(hp);\n      this.hindPaws.push({ mesh: hp, fullX: bx, baseX: bx, baseY: by, baseZ: bz });\n    }\n\n    // 3) Optional 3D Collar + Swinging Gold Bell (off by default to stay 100% pure original KuroCat!)\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "\n  private applyContourGeometry(skin: CatSkinConfig): void {\n    const contour = resolveCatContour(skin);\n    this.currentContour = contour;\n    this.tailFluffy = Boolean(skin.tailFluffy);\n    this.tailHidden = Boolean(skin.tailHidden);\n    this.tailStyle = skin.tailStyle === 'plume' ? 'plume' : 'classic';\n    this.eyeEyeliner = Boolean(skin.eyeEyeliner);\n    if (this.tailHidden) {\n      this.tailTap.down = false;\n      this.tailTap.reach = 0;\n",
+  "new": "\n  private applyContourGeometry(skin: CatSkinConfig): void {\n    const contour = resolveCatContour(skin);\n    const slim = skin.figure === 'cartoon';\n    this.slimFigure = slim;\n    if (slim) contour.bodyChubbiness = 0.64; // below the slider's range on purpose\n    this.furSystem.setInk(slim ? skin.outlineColor || '#1e1b1a' : null);\n    this.currentContour = contour;\n    this.tailFluffy = Boolean(skin.tailFluffy);\n    this.tailHidden = Boolean(skin.tailHidden);\n    this.tailStyle = skin.tailStyle === 'plume' ? 'plume' : 'classic';\n    this.eyeAlmond = skin.eyeStyle === 'almond';\n    this.eyeEyeliner = Boolean(skin.eyeEyeliner) || this.eyeAlmond;\n    if (this.tailHidden) {\n      this.tailTap.down = false;\n      this.tailTap.reach = 0;\n"
  },
  {
   "file": "src/catEngine3d.ts",
   "old": "      contour.eyeAspect.toFixed(3),\n      contour.eyeSpacing.toFixed(3),\n      contour.eyeOffsetY.toFixed(3),\n      this.eyeEyeliner ? '1' : '0',\n      contour.noseShape,\n      contour.noseScale.toFixed(3),\n      contour.noseOffsetY.toFixed(3),\n",
   "new": "      contour.eyeAspect.toFixed(3),\n      contour.eyeSpacing.toFixed(3),\n      contour.eyeOffsetY.toFixed(3),\n      this.eyeAlmond ? '2' : this.eyeEyeliner ? '1' : '0',\n      contour.noseShape,\n      contour.noseScale.toFixed(3),\n      contour.noseOffsetY.toFixed(3),\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "      contour.eyebrowStyle,\n      contour.blushScale.toFixed(3),\n      contour.bodyChubbiness.toFixed(3),\n    ].join('|');\n    if (key === this.lastContourKey) return;\n    this.lastContourKey = key;\n",
+  "new": "      contour.eyebrowStyle,\n      contour.blushScale.toFixed(3),\n      contour.bodyChubbiness.toFixed(3),\n      slim ? 'slim' : '',\n    ].join('|');\n    if (key === this.lastContourKey) return;\n    this.lastContourKey = key;\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "          ],\n          [0.0, isSmoothDome ? BODY_H + 0.064 : BODY_H - jawSq * 0.022 + (isOval ? 0.04 : 0)],\n        ];\n\n    const bodyCurve = new THREE.CatmullRomCurve3(\n      ctrlPts.map(([r, y]) => new THREE.Vector3(r, y, 0)),\n",
+  "new": "          ],\n          [0.0, isSmoothDome ? BODY_H + 0.064 : BODY_H - jawSq * 0.022 + (isOval ? 0.04 : 0)],\n        ];\n    if (slim) {\n      // Narrow tummy, pinched neck, then a wide round head; crown rows above stay as built\n      ctrlPts.splice(\n        1, 9,\n        [0.30, 0.006], [0.42, 0.06], [0.50, 0.19], [0.525, 0.43], [0.49, 0.67], [0.42, 0.90],\n        [0.37, 1.06], [0.52 * hw, 1.20], [0.655 * hw, 1.42],\n      );\n    }\n\n    const bodyCurve = new THREE.CatmullRomCurve3(\n      ctrlPts.map(([r, y]) => new THREE.Vector3(r, y, 0)),\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "        this.neckRuffMesh.geometry = nextRuffGeo;\n        oldRuffGeo.dispose();\n      }\n    }\n\n    // Keep seated front-leg shoulder anchor scaled cleanly with bodyChubbiness\n",
+  "new": "        this.neckRuffMesh.geometry = nextRuffGeo;\n        oldRuffGeo.dispose();\n      }\n    }\n\n    for (const hp of this.hindPaws) {\n      hp.baseX = hp.fullX * (slim ? 0.7 : 1);\n      hp.mesh.position.x = hp.baseX;\n    }\n\n    // Keep seated front-leg shoulder anchor scaled cleanly with bodyChubbiness\n"
  },
  {
   "file": "src/catEngine3d.ts",
@@ -341,13 +361,18 @@
  },
  {
   "file": "src/catEngine3d.ts",
+  "old": "              : 100\n        : gameEcoActive\n          ? 66\n          : 55;\n    const sleepMs = Math.max(4, Math.round(targetMs - workMs - this.refreshMs * 0.35));\n\n    this.rafId = null;\n",
+  "new": "              : 100\n        : gameEcoActive\n          ? 66\n          : this.grooveAmt > 0.02\n            ? 33 // smooth nodding without going full 60 FPS all evening\n            : 55;\n    const sleepMs = Math.max(4, Math.round(targetMs - workMs - this.refreshMs * 0.35));\n\n    this.rafId = null;\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
   "old": "      e.mat.uniforms.uEyelinerAmt.value = p.eyelinerAmt ?? 0;\n      e.mat.uniforms.uPupilShape.value = pupilShapeCode;\n      e.mat.uniforms.uIs3D.value = this.renderStyle === '3d' ? 1.0 : 0.0;\n      e.mat.uniforms.uLimbalAmt.value = p.isDarkFur ? 0.22 : 0.56;\n      e.mat.uniforms.uEyeliner.value = this.eyeEyeliner ? 1.0 : 0.0;\n    }\n    this.wakeRendering();\n  }\n",
   "new": "      e.mat.uniforms.uEyelinerAmt.value = p.eyelinerAmt ?? 0;\n      e.mat.uniforms.uPupilShape.value = pupilShapeCode;\n      e.mat.uniforms.uIs3D.value = this.renderStyle === '3d' ? 1.0 : 0.0;\n      e.mat.uniforms.uLimbalAmt.value = this.eyeAlmond ? 0 : p.isDarkFur ? 0.22 : 0.56;\n      e.mat.uniforms.uEyeliner.value = this.eyeAlmond ? 2.0 : this.eyeEyeliner ? 1.0 : 0.0;\n    }\n    this.wakeRendering();\n  }\n"
  },
  {
   "file": "src/catEngine3d.ts",
   "old": "      scruffSwing: this.scruffSwing,\n      rootPitch: (twP?.rootPitch ?? 0) * twW,\n    });\n  }\n\n  public setHeadphones(active: boolean): void {\n",
-  "new": "      scruffSwing: this.scruffSwing,\n      rootPitch: (twP?.rootPitch ?? 0) * twW,\n    });\n  }\n\n  /** Skins with `musicHeadphones` wear white wired earbuds while the system plays music or the cat performs. */\n  public setMusicPlaying(active: boolean): void {\n    if (active === this.musicPlaying) return;\n    this.musicPlaying = active;\n    this.wakeRendering();\n  }\n\n  private buildEarbuds(): THREE.Group {\n    const g = new THREE.Group();\n    const white = createHeadsetMaterial('#dde4ee', 0.4, 0.3, '#9fb0c8');\n    const cord = createHeadsetMaterial('#c9d0da', 0.12, 0.2, '#8d9bb0');\n    const add = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number): THREE.Mesh => {\n      const m = new THREE.Mesh(geo, mat);\n      m.position.set(x, y, z);\n      g.add(m);\n      return m;\n    };\n    const joint = new THREE.Vector3(0, -0.60, 0.70);\n    for (const s of [-1, 1]) {\n      const bud = add(new THREE.SphereGeometry(0.075, 20, 16), white, s * 0.40, 0.35, 0.22);\n      bud.scale.set(0.85, 1.2, 0.9);\n      const stem = add(new THREE.CapsuleGeometry(0.03, 0.12, 6, 12), white, s * 0.44, 0.24, 0.25);\n      stem.rotation.z = s * 0.22;\n      const path = new THREE.CatmullRomCurve3([\n        new THREE.Vector3(s * 0.455, 0.18, 0.25),\n        new THREE.Vector3(s * 0.62, -0.02, 0.28),\n        new THREE.Vector3(s * 0.52, -0.24, 0.42),\n        new THREE.Vector3(s * 0.22, -0.44, 0.62),\n        joint,\n      ]);\n      add(new THREE.TubeGeometry(path, 40, 0.015, 8), cord, 0, 0, 0);\n    }\n    add(new THREE.CapsuleGeometry(0.03, 0.04, 6, 12), white, joint.x, joint.y, joint.z);\n    const tail = new THREE.CatmullRomCurve3([\n      joint,\n      new THREE.Vector3(0.02, -0.85, 0.78),\n      new THREE.Vector3(0.10, -1.12, 0.80),\n      new THREE.Vector3(0.24, -1.36, 0.74),\n    ]);\n    add(new THREE.TubeGeometry(tail, 30, 0.015, 8), cord, 0, 0, 0);\n    this.headMount.add(g);\n    return g;\n  }\n\n  public setHeadphones(active: boolean): void {\n"
+  "new": "      scruffSwing: this.scruffSwing,\n      rootPitch: (twP?.rootPitch ?? 0) * twW,\n    });\n  }\n\n  /** Skins with `musicHeadphones` wear white wired earbuds while the system plays music or the cat performs. */\n  public setMusicPlaying(active: boolean): void {\n    if (active === this.musicPlaying) return;\n    this.musicPlaying = active;\n    this.wakeRendering();\n  }\n\n  private wearsEarbuds(): boolean {\n    return (this.musicPlaying || this.instrumentActive) && Boolean(this.currentSkin?.musicHeadphones) && !this.activeCustomAdapter;\n  }\n\n  private buildEarbuds(): THREE.Group {\n    const g = new THREE.Group();\n    const white = createHeadsetMaterial('#dde4ee', 0.4, 0.3, '#9fb0c8');\n    const cord = createHeadsetMaterial('#c9d0da', 0.12, 0.2, '#8d9bb0');\n    const add = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number): THREE.Mesh => {\n      const m = new THREE.Mesh(geo, mat);\n      m.position.set(x, y, z);\n      g.add(m);\n      return m;\n    };\n    const joint = new THREE.Vector3(0, -0.60, 0.70);\n    for (const s of [-1, 1]) {\n      const bud = add(new THREE.SphereGeometry(0.075, 20, 16), white, s * 0.40, 0.35, 0.22);\n      bud.scale.set(0.85, 1.2, 0.9);\n      const stem = add(new THREE.CapsuleGeometry(0.03, 0.12, 6, 12), white, s * 0.44, 0.24, 0.25);\n      stem.rotation.z = s * 0.22;\n      const path = new THREE.CatmullRomCurve3([\n        new THREE.Vector3(s * 0.455, 0.18, 0.25),\n        new THREE.Vector3(s * 0.62, -0.02, 0.28),\n        new THREE.Vector3(s * 0.52, -0.24, 0.42),\n        new THREE.Vector3(s * 0.22, -0.44, 0.62),\n        joint,\n      ]);\n      add(new THREE.TubeGeometry(path, 40, 0.015, 8), cord, 0, 0, 0);\n    }\n    add(new THREE.CapsuleGeometry(0.03, 0.04, 6, 12), white, joint.x, joint.y, joint.z);\n    const tail = new THREE.CatmullRomCurve3([\n      joint,\n      new THREE.Vector3(0.02, -0.85, 0.78),\n      new THREE.Vector3(0.10, -1.12, 0.80),\n      new THREE.Vector3(0.24, -1.36, 0.74),\n    ]);\n    add(new THREE.TubeGeometry(tail, 30, 0.015, 8), cord, 0, 0, 0);\n    this.headMount.add(g);\n    return g;\n  }\n\n  public setHeadphones(active: boolean): void {\n"
  },
  {
   "file": "src/catEngine3d.ts",
@@ -401,8 +426,8 @@
  },
  {
   "file": "src/catEngine3d.ts",
-  "old": "\n    if (!this.asleep && !this.knittingActive && !this.privacyMode && !blockingSleep) {\n      const unfinished =\n        !this.knittingPersisted.santaHatUnlocked || !this.knittingPersisted.christmasScarfUnlocked;\n      const canKnit =\n        this.knittingPersisted.enabled &&\n        (unfinished || !this.knittingFinishedThisIdle) &&\n        !blockingKnit;\n      // Unfinished Santa Hat or Christmas Scarf: start knitting after 10s of idle and NEVER fall asleep until done!\n      if (unfinished && canKnit && idleSec > knitAfterSec) {\n",
-  "new": "\n    if (!this.asleep && !this.knittingActive && !this.privacyMode && !blockingSleep) {\n      const unfinished =\n        !this.knittingPersisted.santaHatUnlocked ||\n        !this.knittingPersisted.christmasScarfUnlocked ||\n        !this.knittingPersisted.socksUnlocked ||\n        !this.knittingPersisted.matUnlocked;\n      const canKnit =\n        this.knittingPersisted.enabled &&\n        (unfinished || !this.knittingFinishedThisIdle) &&\n        !sprawler && // lies down instead; knitting still starts from the menu button\n        !blockingKnit;\n      // Unfinished Santa Hat or Christmas Scarf: start knitting after 10s of idle and NEVER fall asleep until done!\n      if (unfinished && canKnit && idleSec > knitAfterSec) {\n"
+  "old": "      this.stopKnittingInternal(false);\n    }\n\n    if (!this.asleep && !this.knittingActive && !this.privacyMode && !blockingSleep) {\n      const unfinished =\n        !this.knittingPersisted.santaHatUnlocked || !this.knittingPersisted.christmasScarfUnlocked;\n      const canKnit =\n        this.knittingPersisted.enabled &&\n        (unfinished || !this.knittingFinishedThisIdle) &&\n        !blockingKnit;\n      // Unfinished Santa Hat or Christmas Scarf: start knitting after 10s of idle and NEVER fall asleep until done!\n      if (unfinished && canKnit && idleSec > knitAfterSec) {\n",
+  "new": "      this.stopKnittingInternal(false);\n    }\n\n    // A cat listening to music sits and nods along instead of dozing off\n    if (!this.asleep && !this.knittingActive && !this.privacyMode && !blockingSleep && !this.wearsEarbuds()) {\n      const unfinished =\n        !this.knittingPersisted.santaHatUnlocked ||\n        !this.knittingPersisted.christmasScarfUnlocked ||\n        !this.knittingPersisted.socksUnlocked ||\n        !this.knittingPersisted.matUnlocked;\n      const canKnit =\n        this.knittingPersisted.enabled &&\n        (unfinished || !this.knittingFinishedThisIdle) &&\n        !sprawler && // lies down instead; knitting still starts from the menu button\n        !blockingKnit;\n      // Unfinished Santa Hat or Christmas Scarf: start knitting after 10s of idle and NEVER fall asleep until done!\n      if (unfinished && canKnit && idleSec > knitAfterSec) {\n"
  },
  {
   "file": "src/catEngine3d.ts",
@@ -416,8 +441,8 @@
  },
  {
   "file": "src/catEngine3d.ts",
-  "old": "        : 0;\n    this.sleepAmt += (wantSleep - this.sleepAmt) * approach(wantSleep ? 1.5 : 6.5, dt);\n    if (this.sleepAmt < 0.002 && !wantSleep) this.sleepAmt = 0;\n\n    this.privacyClose += ((this.privacyMode ? 1 : 0) - this.privacyClose) * approach(14, dt);\n\n",
-  "new": "        : 0;\n    this.sleepAmt += (wantSleep - this.sleepAmt) * approach(wantSleep ? 1.5 : 6.5, dt);\n    if (this.sleepAmt < 0.002 && !wantSleep) this.sleepAmt = 0;\n    this.sprawlAmt = sprawler ? smoothstep(0.05, 0.92, this.sleepAmt) : 0;\n    const seatSleep = this.sleepAmt * (1 - this.sprawlAmt);\n\n    this.privacyClose += ((this.privacyMode ? 1 : 0) - this.privacyClose) * approach(14, dt);\n\n"
+  "old": "      this.asleep && !this.knittingActive && !this.agentThinking && !this.privacyMode && !scruffWanted && !dizzyActive\n        ? 1\n        : 0;\n    this.sleepAmt += (wantSleep - this.sleepAmt) * approach(wantSleep ? 1.5 : 6.5, dt);\n    if (this.sleepAmt < 0.002 && !wantSleep) this.sleepAmt = 0;\n\n    this.privacyClose += ((this.privacyMode ? 1 : 0) - this.privacyClose) * approach(14, dt);\n\n",
+  "new": "      this.asleep && !this.knittingActive && !this.agentThinking && !this.privacyMode && !scruffWanted && !dizzyActive\n        ? 1\n        : 0;\n    if (this.asleep && this.wearsEarbuds()) this.asleep = false;\n    this.sleepAmt += (wantSleep - this.sleepAmt) * approach(wantSleep ? 1.5 : 6.5, dt);\n    if (this.sleepAmt < 0.002 && !wantSleep) this.sleepAmt = 0;\n    this.sprawlAmt = sprawler ? smoothstep(0.05, 0.92, this.sleepAmt) : 0;\n    const seatSleep = this.sleepAmt * (1 - this.sprawlAmt);\n\n    this.privacyClose += ((this.privacyMode ? 1 : 0) - this.privacyClose) * approach(14, dt);\n\n"
  },
  {
   "file": "src/catEngine3d.ts",
@@ -456,18 +481,33 @@
  },
  {
   "file": "src/catEngine3d.ts",
-  "old": "        renderStyle: this.renderStyle,\n      });\n    }\n    if (!this.externalRenderHook || this.privacyMode || this.treatActive) {\n      this.updateNameTag3D(dt);\n    }\n",
-  "new": "        renderStyle: this.renderStyle,\n      });\n    }\n    if (this.knittedSocks3d) {\n      this.knittedSocks3d.update({\n        dt,\n        worn: this.isKnittedSocksRenderedNow(),\n        renderStyle: this.renderStyle,\n      });\n    }\n    if (this.knittedMat3d) {\n      this.knittedMat3d.update({\n        dt,\n        visible: this.isKnittedMatRenderedNow() && peek < 0.3 && !this.privacyMode && !this.treatActive,\n        squash: this.sleepAmt,\n        renderStyle: this.renderStyle,\n      });\n    }\n    if (!this.externalRenderHook || this.privacyMode || this.treatActive) {\n      this.updateNameTag3D(dt);\n    }\n"
+  "old": "    this.headRot.yaw = this.sYaw.step(targetYaw, dt);\n    this.headRot.roll = this.sRoll.step(targetRoll, dt) + wakeShake + this.boopShake + dizzyRecoveryShake;\n\n    // Deform one-piece body+head smoothly & sync headMount + optional collar!\n    this.deformCatBody();\n    this.placeHeadAndCollar(dt);\n",
+  "new": "    this.headRot.yaw = this.sYaw.step(targetYaw, dt);\n    this.headRot.roll = this.sRoll.step(targetRoll, dt) + wakeShake + this.boopShake + dizzyRecoveryShake;\n\n    // Nod along to music for as long as it plays. shortcut: fixed ~100 BPM, sync to real beats if it looks off\n    this.grooveAmt += ((this.wearsEarbuds() && !this.privacyMode ? 1 : 0) - this.grooveAmt) * approach(3, dt);\n    const beat = t * 1.67 * Math.PI;\n    this.groove.pitch = (0.13 * Math.pow(Math.abs(Math.sin(beat)), 1.6) - 0.04) * this.grooveAmt;\n    this.groove.roll = 0.085 * Math.sin(beat * 0.5) * this.grooveAmt;\n    this.headRot.pitch = clamp(this.headRot.pitch + this.groove.pitch, -1.18, 0.35);\n    this.headRot.roll += this.groove.roll;\n\n    // Deform one-piece body+head smoothly & sync headMount + optional collar!\n    this.deformCatBody();\n    this.placeHeadAndCollar(dt);\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "        scruffAmt: this.scruffAmt,\n        typingExcite: this.excite,\n        contour: this.currentContour,\n        renderStyle: this.renderStyle,\n      });\n    }\n",
+  "new": "        scruffAmt: this.scruffAmt,\n        typingExcite: this.excite,\n        contour: this.currentContour,\n        renderStyle: this.renderStyle,\n      });\n    }\n    if (this.knittedSocks3d) {\n      this.knittedSocks3d.update({\n        dt,\n        worn: this.isKnittedSocksRenderedNow(),\n        renderStyle: this.renderStyle,\n      });\n    }\n    if (this.knittedMat3d) {\n      this.knittedMat3d.update({\n        dt,\n        visible: this.isKnittedMatRenderedNow() && peek < 0.3 && !this.privacyMode && !this.treatActive,\n        squash: this.sleepAmt,\n        renderStyle: this.renderStyle,\n      });\n    }\n"
  },
  {
   "file": "src/catEngine3d.ts",
   "old": "        Math.max(this.yawnAmt, this.tailYowlAmt * 0.85) * 0.014 +\n        treatSniff;\n    }\n\n    // 5b) Smooth drop-on gaming headset animation + reactive KuroCat-lime/cyan RGB earcup glow!\n    const hsVal = clamp(this.sHeadset.step(this.headsetOn ? 1 : 0, dt), 0, 1.18);\n",
-  "new": "        Math.max(this.yawnAmt, this.tailYowlAmt * 0.85) * 0.014 +\n        treatSniff;\n    }\n\n    // Earbuds of music-loving skins; the gaming headset takes priority\n    const buds = (this.musicPlaying || this.instrumentActive) && !this.headsetOn && Boolean(this.currentSkin?.musicHeadphones) && !this.activeCustomAdapter;\n    if (buds && !this.earbudsGroup) this.earbudsGroup = this.buildEarbuds();\n    if (this.earbudsGroup) this.earbudsGroup.visible = buds;\n\n    // 5b) Smooth drop-on gaming headset animation + reactive KuroCat-lime/cyan RGB earcup glow!\n    const hsVal = clamp(this.sHeadset.step(this.headsetOn ? 1 : 0, dt), 0, 1.18);\n"
+  "new": "        Math.max(this.yawnAmt, this.tailYowlAmt * 0.85) * 0.014 +\n        treatSniff;\n    }\n\n    // Earbuds of music-loving skins; the gaming headset takes priority\n    const buds = this.wearsEarbuds() && !this.headsetOn;\n    if (buds && !this.earbudsGroup) this.earbudsGroup = this.buildEarbuds();\n    if (this.earbudsGroup) this.earbudsGroup.visible = buds;\n\n    // 5b) Smooth drop-on gaming headset animation + reactive KuroCat-lime/cyan RGB earcup glow!\n    const hsVal = clamp(this.sHeadset.step(this.headsetOn ? 1 : 0, dt), 0, 1.18);\n"
  },
  {
   "file": "src/catEngine3d.ts",
   "old": "\n      const tuckChubby = this.currentContour.bodyChubbiness;\n      this.tmpPawLocal.set(paw.side * 0.24 * tuckChubby, 0.16 - this.sleepAmt * 0.06, 0.56 * tuckChubby);\n      const tuckHome = this.attachLocal(this.tmpPawLocal, this.tmpV3);\n\n      if (activeForDuo && duoPawTarget) {\n",
   "new": "\n      const tuckChubby = this.currentContour.bodyChubbiness;\n      this.tmpPawLocal.set(paw.side * 0.24 * tuckChubby, 0.16 - this.sleepAmt * 0.06, 0.56 * tuckChubby);\n      if (this.sprawlAmt > 0) this.tmpPawLocal.lerp(isLeft ? SPRAWL_PAW_L : SPRAWL_PAW_R, this.sprawlAmt);\n      const tuckHome = this.attachLocal(this.tmpPawLocal, this.tmpV3);\n\n      if (activeForDuo && duoPawTarget) {\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "            mix(0.80, 1.0, smoothstep(0.0, 0.18, u));\n          return (\n            mix(activeR, tuckR, tuck) *\n            mix(1.0, 0.92, scruffBlend * (1 - u * 0.35)) *\n            mix(1.0, 0.96, peek)\n          );\n",
+  "new": "            mix(0.80, 1.0, smoothstep(0.0, 0.18, u));\n          return (\n            mix(activeR, tuckR, tuck) *\n            (this.slimFigure ? 0.8 : 1) *\n            mix(1.0, 0.92, scruffBlend * (1 - u * 0.35)) *\n            mix(1.0, 0.96, peek)\n          );\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "        1.0,\n        Math.max(tuck, peek),\n      );\n      const pawScale = mix(1.0, 0.96, tuck) * stretchPawMul;\n      arm.paw.position.set(\n        arm.hand.x,\n        arm.hand.y - 0.006 * peekCalm * (1 - privacyCover) + 0.028 * privacyCover,\n",
+  "new": "        1.0,\n        Math.max(tuck, peek),\n      );\n      const pawScale = mix(1.0, 0.96, tuck) * stretchPawMul * (this.slimFigure ? 0.86 : 1);\n      arm.paw.position.set(\n        arm.hand.x,\n        arm.hand.y - 0.006 * peekCalm * (1 - privacyCover) + 0.028 * privacyCover,\n"
  },
  {
   "file": "src/catEngine3d.ts",
@@ -487,7 +527,7 @@
  {
   "file": "src/catSkins.ts",
   "old": "  eyeCatchlight?: boolean;\n  eyeCatchlightStyle?: CatEyeCatchlightStyle;\n  eyeEyeliner?: boolean;\n  eyeRimColor?: string;\n  squintColor?: string;\n  squintGlowColor?: string;\n",
-  "new": "  eyeCatchlight?: boolean;\n  eyeCatchlightStyle?: CatEyeCatchlightStyle;\n  eyeEyeliner?: boolean;\n  /** 'almond' = pointed white eyes under a heavy black upper lid. */\n  eyeStyle?: 'almond';\n  eyeRimColor?: string;\n  squintColor?: string;\n  squintGlowColor?: string;\n"
+  "new": "  eyeCatchlight?: boolean;\n  eyeCatchlightStyle?: CatEyeCatchlightStyle;\n  eyeEyeliner?: boolean;\n  /** 'almond' = pointed white eyes under a heavy black upper lid. */\n  eyeStyle?: 'almond';\n  /** 'cartoon' = big head on a slim body, drawn with an ink outline in `outlineColor`. */\n  figure?: 'cartoon';\n  eyeRimColor?: string;\n  squintColor?: string;\n  squintGlowColor?: string;\n"
  },
  {
   "file": "src/catSkins.ts",
@@ -543,6 +583,26 @@
   "file": "src/fishingTypes.ts",
   "old": "  | { action: 'cafe-start' }\n  | { action: 'cafe-stop' }\n  | { action: 'cafe-toggle' }\n  | { action: 'piano-start' }\n  | { action: 'piano-stop' }\n  | { action: 'piano-toggle' };\n\nexport interface LiveFishingCatchEvent {\n",
   "new": "  | { action: 'cafe-start' }\n  | { action: 'cafe-stop' }\n  | { action: 'cafe-toggle' }\n  | { action: 'piano-start'; instrument?: 'piano' | 'violin' | 'drums' }\n  | { action: 'piano-stop' }\n  | { action: 'knit-now' }\n  | { action: 'piano-toggle' };\n\nexport interface LiveFishingCatchEvent {\n"
+ },
+ {
+  "file": "src/furShader3d.ts",
+  "old": "      uPoints: { value: 0 },\n      uInnerAmt: { value: 0.5 },\n      uShade: { value: 1.0 },\n      uIsDarkFur: { value: 1.0 },\n      uPawColor: { value: new THREE.Color('#151417') },\n      uEarOuter: { value: new THREE.Color('#141315') },\n",
+  "new": "      uPoints: { value: 0 },\n      uInnerAmt: { value: 0.5 },\n      uShade: { value: 1.0 },\n      uInkAmt: { value: 0 },\n      uInk: { value: new THREE.Color('#1e1b1a') },\n      uIsDarkFur: { value: 1.0 },\n      uPawColor: { value: new THREE.Color('#151417') },\n      uEarOuter: { value: new THREE.Color('#141315') },\n"
+ },
+ {
+  "file": "src/furShader3d.ts",
+  "old": "\n    const fragmentShader = `\n      uniform vec3 uFur, uLight, uDark, uPatchA, uPatchB, uPoint, uInner, uPawColor, uEarOuter, uEarTip, uArmColor, uTailBase, uTailTip;\n      uniform float uStripes, uMuzzle, uBib, uCalico, uTuxedo, uPoints, uInnerAmt, uShade, uIsDarkFur, uEarOuterAmt, uEarTipAmt, uEarInnerStyle, uArmColorAmt, uTailBaseAmt, uTailTipAmt, uTailStripes, uTailGradient;\n      uniform float uPlushAmt, uPlushSilver, uPlushGhost, uPlushBelly;\n      uniform float uArmOpaque;\n",
+  "new": "\n    const fragmentShader = `\n      uniform vec3 uFur, uLight, uDark, uPatchA, uPatchB, uPoint, uInner, uPawColor, uEarOuter, uEarTip, uArmColor, uTailBase, uTailTip;\n      uniform float uInkAmt;\n      uniform vec3 uInk;\n      uniform float uStripes, uMuzzle, uBib, uCalico, uTuxedo, uPoints, uInnerAmt, uShade, uIsDarkFur, uEarOuterAmt, uEarTipAmt, uEarInnerStyle, uArmColorAmt, uTailBaseAmt, uTailTipAmt, uTailStripes, uTailGradient;\n      uniform float uPlushAmt, uPlushSilver, uPlushGhost, uPlushBelly;\n      uniform float uArmOpaque;\n"
+ },
+ {
+  "file": "src/furShader3d.ts",
+  "old": "          col += silverGlow * (0.55 + 0.45 * max(0.0, keyLit * 0.5 + 0.5));\n        }\n\n        gl_FragColor = vec4(col, armRootAlpha);\n        #include <colorspace_fragment>\n      }\n",
+  "new": "          col += silverGlow * (0.55 + 0.45 * max(0.0, keyLit * 0.5 + 0.5));\n        }\n\n        if (uInkAmt > 0.5) {\n          // Ink outline of near-constant screen width: ndv / its gradient ~ pixels to the silhouette\n          float inkPx = 0.5 * ndv / max(fwidth(ndv), 1e-4);\n          col = mix(uInk, col, max(smoothstep(2.2, 3.4, inkPx), smoothstep(0.36, 0.48, ndv)));\n        }\n        gl_FragColor = vec4(col, armRootAlpha);\n        #include <colorspace_fragment>\n      }\n"
+ },
+ {
+  "file": "src/furShader3d.ts",
+  "old": "    });\n  }\n\n  public applyPalette(p: FurPalette3D, spots: CatSpot[] = []): void {\n    const setColor = (key: string, hex: string) => {\n      (this.uniforms[key].value as THREE.Color).set(hex);\n",
+  "new": "    });\n  }\n\n  /** Ink outline for cartoon figures; null switches it off. */\n  public setInk(color: string | null): void {\n    this.uniforms.uInkAmt.value = color ? 1 : 0;\n    if (color) (this.uniforms.uInk.value as THREE.Color).set(color);\n  }\n\n  public applyPalette(p: FurPalette3D, spots: CatSpot[] = []): void {\n    const setColor = (key: string, hex: string) => {\n      (this.uniforms[key].value as THREE.Color).set(hex);\n"
  },
  {
   "file": "src/knittingState.ts",
@@ -1097,7 +1157,7 @@
  {
   "file": "src/piano/pianoStage3d.ts",
   "old": "        0.22 - soulful * 0.19 - this.perf.blissAmt * 0.04 + Math.abs(sway) * 0.012;\n      this.intern.headRot.roll =\n        sway * (0.018 + swayEnergy * 0.022) + this.perf.soulfulDir * 0.072 * soulful;\n\n      this.intern.deformCatBody();\n      this.intern.placeHeadAndCollar();\n",
-  "new": "        0.22 - soulful * 0.19 - this.perf.blissAmt * 0.04 + Math.abs(sway) * 0.012;\n      this.intern.headRot.roll =\n        sway * (0.018 + swayEnergy * 0.022) + this.perf.soulfulDir * 0.072 * soulful;\n      if (this.violinShown) {\n        // Chin settles onto the chinrest: head tips toward the violin shoulder and looks down the strings\n        this.intern.headRot.roll = this.intern.headRot.roll * 0.4 + 0.2;\n        this.intern.headRot.yaw = this.intern.headRot.yaw * 0.3 + 0.16;\n        this.intern.headRot.pitch = 0.3 - soulful * 0.12;\n        this.intern.bend.z = 0.01 + swayEnergy * 0.02;\n      }\n      if (this.drumsShown) {\n        // Groove nod: head dips on kick and snare, eyes on the kit\n        const nowMs = performance.now();\n        const nod = Math.max(this.drumEnv('kick', nowMs, 160), this.drumEnv('snare', nowMs, 160) * 0.8);\n        this.intern.headRot.pitch = 0.2 + nod * 0.09;\n        this.intern.headRot.yaw *= 0.4;\n        this.intern.bend.z = 0.02 + nod * 0.025;\n      }\n\n      this.intern.deformCatBody();\n      this.intern.placeHeadAndCollar();\n"
+  "new": "        0.22 - soulful * 0.19 - this.perf.blissAmt * 0.04 + Math.abs(sway) * 0.012;\n      this.intern.headRot.roll =\n        sway * (0.018 + swayEnergy * 0.022) + this.perf.soulfulDir * 0.072 * soulful;\n      if (this.violinShown) {\n        // Chin settles onto the chinrest: head tips toward the violin shoulder and looks down the strings\n        this.intern.headRot.roll = this.intern.headRot.roll * 0.4 + 0.2;\n        this.intern.headRot.yaw = this.intern.headRot.yaw * 0.3 + 0.16;\n        this.intern.headRot.pitch = 0.3 - soulful * 0.12;\n        this.intern.bend.z = 0.01 + swayEnergy * 0.02;\n      }\n      if (this.drumsShown) {\n        // Groove nod: head dips on kick and snare, eyes on the kit\n        const nowMs = performance.now();\n        const nod = Math.max(this.drumEnv('kick', nowMs, 160), this.drumEnv('snare', nowMs, 160) * 0.8);\n        this.intern.headRot.pitch = 0.2 + nod * 0.09;\n        this.intern.headRot.yaw *= 0.4;\n        this.intern.bend.z = 0.02 + nod * 0.025;\n      }\n\n      // Earbud-wearing cats keep nodding (chin stays on the violin, so only a hint there)\n      const grooveW = this.violinShown ? 0.35 : 1;\n      this.intern.headRot.pitch += this.engine3d.groove.pitch * grooveW;\n      this.intern.headRot.roll += this.engine3d.groove.roll * grooveW;\n\n      this.intern.deformCatBody();\n      this.intern.placeHeadAndCollar();\n"
  },
  {
   "file": "src/piano/pianoStage3d.ts",
