@@ -140,6 +140,11 @@
   "new": "    // Torso chubbiness multiplier (0.80..=1.25, default 1.0)\n    #[serde(default, skip_serializing_if = \"Option::is_none\")]\n    pub body_chubbiness: Option<f64>,\n    // \"almond\" = pointed eyes under a heavy black lid\n    #[serde(default, skip_serializing_if = \"Option::is_none\")]\n    pub eye_style: Option<String>,\n    // \"cartoon\" = big head on a slim body with an ink outline\n    #[serde(default, skip_serializing_if = \"Option::is_none\")]\n    pub figure: Option<String>,\n    // \"sprawl\" = lies on its back when idle\n    #[serde(default, skip_serializing_if = \"Option::is_none\")]\n    pub idle_pose: Option<String>,\n    // Earbuds appear by themselves while music plays\n    #[serde(default, skip_serializing_if = \"Option::is_none\")]\n    pub music_headphones: Option<bool>,\n\n    // Unique pet birthmarks / patches\n    #[serde(default)]\n"
  },
  {
+  "file": "src-tauri/src/cats.rs",
+  "old": "            arm_crease_color: Some(\"rgba(220, 208, 194, 0.45)\".to_string()),\n            accent_color: Some(\"#72c4ff\".to_string()),\n            accent_side_color: Some(\"#3a84c8\".to_string()),\n            ..Default::default()\n        },\n        CatSkinConfig {\n",
+  "new": "            arm_crease_color: Some(\"rgba(220, 208, 194, 0.45)\".to_string()),\n            accent_color: Some(\"#72c4ff\".to_string()),\n            accent_side_color: Some(\"#3a84c8\".to_string()),\n            ..Default::default()\n        },\n        CatSkinConfig {\n            id: \"burmese\".to_string(),\n            name: \"Бурманский кот\".to_string(),\n            emoji: Some(\"🍫\".to_string()),\n            builtin: true,\n            fur_color: \"#694029\".to_string(),\n            fur_secondary_color: Some(\"#3f261b\".to_string()),\n            outline_color: Some(\"#24140d\".to_string()),\n            leg_line_color: Some(\"rgba(30, 16, 10, 0.60)\".to_string()),\n            pattern: Some(\"siamese\".to_string()),\n            mask_color: Some(\"#2e1a12\".to_string()),\n            forehead_bridge_color: Some(\"#a0705a\".to_string()),\n            belly_bib_color: Some(\"#835a3c\".to_string()),\n            flank_color: Some(\"#5a3420\".to_string()),\n            ear_outer_color: Some(\"#2e1a12\".to_string()),\n            ear_tip_color: Some(\"#1e110c\".to_string()),\n            ear_inner_color: Some(\"#8c5a55\".to_string()),\n            tail_color: Some(\"#2c1b15\".to_string()),\n            tail_tip_color: Some(\"#1e110c\".to_string()),\n            tail_fluffy: Some(false),\n            tail_stripes: Some(false),\n            face_shape: Some(\"round\".to_string()),\n            head_width: Some(0.86),\n            ear_shape: Some(\"cat\".to_string()),\n            ear_scale: Some(1.2),\n            ear_spacing: Some(0.89),\n            ear_tilt: Some(0.1),\n            eye_color_top: \"#9aa52a\".to_string(),\n            eye_color_bottom: Some(\"#dbe573\".to_string()),\n            pupil_shape: Some(\"oval\".to_string()),\n            pupil_color: Some(\"#0e0b08\".to_string()),\n            pupil_scale: Some(0.9),\n            eye_scale: Some(0.84),\n            eye_spacing: Some(0.93),\n            eye_squint: Some(0.26),\n            eye_tilt: Some(0.04),\n            eye_catchlight: Some(true),\n            eye_rim_color: Some(\"rgba(20, 10, 6, 0.90)\".to_string()),\n            squint_color: Some(\"#120a06\".to_string()),\n            nose_color: Some(\"#1a0e0a\".to_string()),\n            mouth_color: Some(\"rgba(14, 7, 4, 0.90)\".to_string()),\n            whisker_color: Some(\"rgba(232, 216, 196, 0.62)\".to_string()),\n            arm_color: Some(\"#472b1f\".to_string()),\n            paw_color: Some(\"#2a1710\".to_string()),\n            paw_outline_color: Some(\"#1a0e0a\".to_string()),\n            arm_crease_color: Some(\"rgba(200, 160, 130, 0.40)\".to_string()),\n            accent_color: Some(\"#d8e05a\".to_string()),\n            accent_side_color: Some(\"#8a7a24\".to_string()),\n            figure: Some(\"slim\".to_string()),\n            body_chubbiness: Some(0.8),\n            ..Default::default()\n        },\n        CatSkinConfig {\n"
+ },
+ {
   "file": "src-tauri/src/lib.rs",
   "old": "#[cfg(target_os = \"macos\")]\nmod macos_window;\nmod mcp;\nmod obs;\n#[cfg(windows)]\nmod panel;\n",
   "new": "#[cfg(target_os = \"macos\")]\nmod macos_window;\nmod mcp;\n#[cfg(windows)]\nmod music_detect;\nmod obs;\n#[cfg(windows)]\nmod panel;\n"
@@ -158,6 +163,11 @@
   "file": "src-tauri/src/lib.rs",
   "old": "        })\n        .invoke_handler(tauri::generate_handler![\n            obs::load_local_whale_avatar,\n            get_settings,\n            trackpad_unavailable,\n            get_resolved_locale,\n",
   "new": "        })\n        .invoke_handler(tauri::generate_handler![\n            obs::load_local_whale_avatar,\n            uninstall_kurocat,\n            get_settings,\n            trackpad_unavailable,\n            get_resolved_locale,\n"
+ },
+ {
+  "file": "src-tauri/src/wardrobe.rs",
+  "old": "    \"calico\",\n    \"tuxedo\",\n    \"siamese\",\n    \"dafeiyu\",\n    \"naiwa\",\n];\n",
+  "new": "    \"calico\",\n    \"tuxedo\",\n    \"siamese\",\n    \"burmese\",\n    \"dafeiyu\",\n    \"naiwa\",\n];\n"
  },
  {
   "file": "src-tauri/windows/hooks.nsh",
@@ -213,6 +223,11 @@
   "file": "src/androidEntry.ts",
   "old": "    pushHostAppearanceToNative();\n  },\n\n  syncKnittingState(payloadOrJson: Partial<KnittingPersistedState> | string): void {\n    try {\n      const data =\n",
   "new": "    pushHostAppearanceToNative();\n  },\n\n  setWearSocks(wear: boolean): void {\n    if (!knittingState.socksUnlocked) return;\n    knittingState = { ...knittingState, wearSocks: Boolean(wear) };\n    syncKnittingStateToHost(true);\n    engine3d?.setSocksVisible(isSocksActive(), true);\n    engine?.setSocksVisible(isSocksActive());\n    syncSantaHatBubbleUI();\n  },\n\n  setWearMat(wear: boolean): void {\n    if (!knittingState.matUnlocked) return;\n    knittingState = { ...knittingState, wearMat: Boolean(wear) };\n    syncKnittingStateToHost(true);\n    engine3d?.setMatVisible(isMatActive(), true);\n    engine?.setMatVisible(isMatActive());\n    syncSantaHatBubbleUI();\n  },\n\n  syncKnittingState(payloadOrJson: Partial<KnittingPersistedState> | string): void {\n    try {\n      const data =\n"
+ },
+ {
+  "file": "src/builtinCats.ts",
+  "old": "    spots: [],\n  },\n  {\n    id: 'dafeiyu',\n    name: '大肥鱼',\n    emoji: '🐳',\n",
+  "new": "    spots: [],\n  },\n  {\n    id: 'burmese',\n    name: 'Бурманский кот',\n    emoji: '🍫',\n    builtin: true,\n    furColor: '#694029',\n    furSecondaryColor: '#3f261b',\n    outlineColor: '#24140d',\n    legLineColor: 'rgba(30, 16, 10, 0.60)',\n    pattern: 'siamese',\n    maskColor: '#2e1a12',\n    foreheadBridgeColor: '#a0705a',\n    bellyBibColor: '#835a3c',\n    flankColor: '#5a3420',\n    earOuterColor: '#2e1a12',\n    earTipColor: '#1e110c',\n    earInnerColor: '#8c5a55',\n    tailColor: '#2c1b15',\n    tailTipColor: '#1e110c',\n    tailFluffy: false,\n    tailStripes: false,\n    faceShape: 'round',\n    headWidth: 0.86,\n    earShape: 'cat',\n    earScale: 1.2,\n    earSpacing: 0.89,\n    earTilt: 0.1,\n    eyeColorTop: '#9aa52a',\n    eyeColorBottom: '#dbe573',\n    pupilShape: 'oval',\n    pupilColor: '#0e0b08',\n    pupilScale: 0.9,\n    eyeScale: 0.84,\n    eyeSpacing: 0.93,\n    eyeSquint: 0.26,\n    eyeTilt: 0.04,\n    eyeCatchlight: true,\n    eyeRimColor: 'rgba(20, 10, 6, 0.90)',\n    squintColor: '#120a06',\n    noseColor: '#1a0e0a',\n    mouthColor: 'rgba(14, 7, 4, 0.90)',\n    whiskerColor: 'rgba(232, 216, 196, 0.62)',\n    armColor: '#472b1f',\n    pawColor: '#2a1710',\n    pawOutlineColor: '#1a0e0a',\n    armCreaseColor: 'rgba(200, 160, 130, 0.40)',\n    accentColor: '#d8e05a',\n    accentSideColor: '#8a7a24',\n    figure: 'slim',\n    bodyChubbiness: 0.8,\n    spots: [],\n  },\n  {\n    id: 'dafeiyu',\n    name: '大肥鱼',\n    emoji: '🐳',\n"
  },
  {
   "file": "src/catEngine.ts",
@@ -332,7 +347,7 @@
  {
   "file": "src/catEngine3d.ts",
   "old": "\n  private applyContourGeometry(skin: CatSkinConfig): void {\n    const contour = resolveCatContour(skin);\n    this.currentContour = contour;\n    this.tailFluffy = Boolean(skin.tailFluffy);\n    this.tailHidden = Boolean(skin.tailHidden);\n    this.tailStyle = skin.tailStyle === 'plume' ? 'plume' : 'classic';\n    this.eyeEyeliner = Boolean(skin.eyeEyeliner);\n    if (this.tailHidden) {\n      this.tailTap.down = false;\n      this.tailTap.reach = 0;\n",
-  "new": "\n  private applyContourGeometry(skin: CatSkinConfig): void {\n    const contour = resolveCatContour(skin);\n    const slim = skin.figure === 'cartoon';\n    this.slimFigure = slim;\n    if (slim) contour.bodyChubbiness = 0.64; // below the slider's range on purpose\n    this.furSystem.setInk(slim ? skin.outlineColor || '#1e1b1a' : null);\n    this.currentContour = contour;\n    this.tailFluffy = Boolean(skin.tailFluffy);\n    this.tailHidden = Boolean(skin.tailHidden);\n    this.tailStyle = skin.tailStyle === 'plume' ? 'plume' : 'classic';\n    this.eyeAlmond = skin.eyeStyle === 'almond';\n    this.eyeEyeliner = Boolean(skin.eyeEyeliner) || this.eyeAlmond;\n    if (this.tailHidden) {\n      this.tailTap.down = false;\n      this.tailTap.reach = 0;\n"
+  "new": "\n  private applyContourGeometry(skin: CatSkinConfig): void {\n    const contour = resolveCatContour(skin);\n    const lean = skin.figure === 'slim';\n    const slim = lean || skin.figure === 'cartoon';\n    this.slimFigure = slim;\n    if (slim) contour.bodyChubbiness = lean ? 0.56 : 0.64; // below the slider's range on purpose\n    this.furSystem.setInk(slim && !lean ? skin.outlineColor || '#1e1b1a' : null);\n    this.currentContour = contour;\n    this.tailFluffy = Boolean(skin.tailFluffy);\n    this.tailHidden = Boolean(skin.tailHidden);\n    this.tailStyle = skin.tailStyle === 'plume' ? 'plume' : 'classic';\n    this.eyeAlmond = skin.eyeStyle === 'almond';\n    this.eyeEyeliner = Boolean(skin.eyeEyeliner) || this.eyeAlmond;\n    if (this.tailHidden) {\n      this.tailTap.down = false;\n      this.tailTap.reach = 0;\n"
  },
  {
   "file": "src/catEngine3d.ts",
@@ -342,17 +357,17 @@
  {
   "file": "src/catEngine3d.ts",
   "old": "      contour.eyebrowStyle,\n      contour.blushScale.toFixed(3),\n      contour.bodyChubbiness.toFixed(3),\n    ].join('|');\n    if (key === this.lastContourKey) return;\n    this.lastContourKey = key;\n",
-  "new": "      contour.eyebrowStyle,\n      contour.blushScale.toFixed(3),\n      contour.bodyChubbiness.toFixed(3),\n      slim ? 'slim' : '',\n    ].join('|');\n    if (key === this.lastContourKey) return;\n    this.lastContourKey = key;\n"
+  "new": "      contour.eyebrowStyle,\n      contour.blushScale.toFixed(3),\n      contour.bodyChubbiness.toFixed(3),\n      lean ? 'lean' : slim ? 'slim' : '',\n    ].join('|');\n    if (key === this.lastContourKey) return;\n    this.lastContourKey = key;\n"
  },
  {
   "file": "src/catEngine3d.ts",
   "old": "          ],\n          [0.0, isSmoothDome ? BODY_H + 0.064 : BODY_H - jawSq * 0.022 + (isOval ? 0.04 : 0)],\n        ];\n\n    const bodyCurve = new THREE.CatmullRomCurve3(\n      ctrlPts.map(([r, y]) => new THREE.Vector3(r, y, 0)),\n",
-  "new": "          ],\n          [0.0, isSmoothDome ? BODY_H + 0.064 : BODY_H - jawSq * 0.022 + (isOval ? 0.04 : 0)],\n        ];\n    if (slim) {\n      // Narrow tummy, pinched neck, then a wide round head; crown rows above stay as built\n      ctrlPts.splice(\n        1, 9,\n        [0.30, 0.006], [0.42, 0.06], [0.50, 0.19], [0.525, 0.43], [0.49, 0.67], [0.42, 0.90],\n        [0.37, 1.06], [0.52 * hw, 1.20], [0.655 * hw, 1.42],\n      );\n    }\n\n    const bodyCurve = new THREE.CatmullRomCurve3(\n      ctrlPts.map(([r, y]) => new THREE.Vector3(r, y, 0)),\n"
+  "new": "          ],\n          [0.0, isSmoothDome ? BODY_H + 0.064 : BODY_H - jawSq * 0.022 + (isOval ? 0.04 : 0)],\n        ];\n    if (lean) {\n      // Shorthair build: long narrow trunk, slender neck, neat wedge head\n      ctrlPts.splice(\n        1, 9,\n        [0.27, 0.006], [0.38, 0.06], [0.445, 0.19], [0.46, 0.40], [0.42, 0.62], [0.365, 0.84],\n        [0.315, 1.05], [0.42 * hw, 1.20], [0.62 * hw, 1.45],\n      );\n    } else if (slim) {\n      // Narrow tummy, pinched neck, then a wide round head; crown rows above stay as built\n      ctrlPts.splice(\n        1, 9,\n        [0.30, 0.006], [0.42, 0.06], [0.50, 0.19], [0.525, 0.43], [0.49, 0.67], [0.42, 0.90],\n        [0.37, 1.06], [0.52 * hw, 1.20], [0.655 * hw, 1.42],\n      );\n    }\n\n    const bodyCurve = new THREE.CatmullRomCurve3(\n      ctrlPts.map(([r, y]) => new THREE.Vector3(r, y, 0)),\n"
  },
  {
   "file": "src/catEngine3d.ts",
   "old": "        this.neckRuffMesh.geometry = nextRuffGeo;\n        oldRuffGeo.dispose();\n      }\n    }\n\n    // Keep seated front-leg shoulder anchor scaled cleanly with bodyChubbiness\n",
-  "new": "        this.neckRuffMesh.geometry = nextRuffGeo;\n        oldRuffGeo.dispose();\n      }\n    }\n\n    for (const hp of this.hindPaws) {\n      hp.baseX = hp.fullX * (slim ? 0.7 : 1);\n      hp.mesh.position.x = hp.baseX;\n    }\n\n    // Keep seated front-leg shoulder anchor scaled cleanly with bodyChubbiness\n"
+  "new": "        this.neckRuffMesh.geometry = nextRuffGeo;\n        oldRuffGeo.dispose();\n      }\n    }\n\n    for (const hp of this.hindPaws) {\n      hp.baseX = hp.fullX * (lean ? 0.62 : slim ? 0.7 : 1);\n      hp.mesh.position.x = hp.baseX;\n    }\n\n    // Keep seated front-leg shoulder anchor scaled cleanly with bodyChubbiness\n"
  },
  {
   "file": "src/catEngine3d.ts",
@@ -526,8 +541,18 @@
  },
  {
   "file": "src/catEngine3d.ts",
+  "old": "        pt.x += Math.sin(this.tailPhase * 1.5 + i * 0.68) * 0.045 * w * tailSway;\n        pt.y += Math.sin(this.tailPhase * 1.25 + i * 0.85) * 0.05 * w * w * tailSway;\n      }\n      const tailMirrorAmt = twPose.tailMirror * twW;\n      if (tailMirrorAmt > 0.004) {\n        pt.x = mix(pt.x, -pt.x, tailMirrorAmt);\n",
+  "new": "        pt.x += Math.sin(this.tailPhase * 1.5 + i * 0.68) * 0.045 * w * tailSway;\n        pt.y += Math.sin(this.tailPhase * 1.25 + i * 0.85) * 0.05 * w * w * tailSway;\n      }\n      // Keep the tail root inside the narrower rump\n      if (this.slimFigure) pt.x -= 0.25 * (1 - 0.5 * w) * (1 - twTailUp);\n      const tailMirrorAmt = twPose.tailMirror * twW;\n      if (tailMirrorAmt > 0.004) {\n        pt.x = mix(pt.x, -pt.x, tailMirrorAmt);\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
   "old": "\n      const tuckChubby = this.currentContour.bodyChubbiness;\n      this.tmpPawLocal.set(paw.side * 0.24 * tuckChubby, 0.16 - this.sleepAmt * 0.06, 0.56 * tuckChubby);\n      const tuckHome = this.attachLocal(this.tmpPawLocal, this.tmpV3);\n\n      if (activeForDuo && duoPawTarget) {\n",
   "new": "\n      const tuckChubby = this.currentContour.bodyChubbiness;\n      this.tmpPawLocal.set(paw.side * 0.24 * tuckChubby, 0.16 - this.sleepAmt * 0.06, 0.56 * tuckChubby);\n      if (this.sprawlAmt > 0) this.tmpPawLocal.lerp(isLeft ? SPRAWL_PAW_L : SPRAWL_PAW_R, this.sprawlAmt);\n      const tuckHome = this.attachLocal(this.tmpPawLocal, this.tmpV3);\n\n      if (activeForDuo && duoPawTarget) {\n"
+ },
+ {
+  "file": "src/catEngine3d.ts",
+  "old": "      // - Active/mouse (tuck=0): slides gently outward along ribcage so stretched arms emerge seamlessly with zero flank poke-through\n      const shoulderSlim = 1 - twPose.torsoSlim * twW * 0.68;\n      const shoulderStretchY = -twPose.torsoStretchY * twW * 0.18;\n      arm.shoulderLocal.set(\n        arm.s * mix(mix(0.40, 0.42, mb), 0.35, tuck) * armChubby * shoulderSlim,\n        mix(mix(0.82, 0.80, mb), 0.86, tuck) + shoulderStretchY,\n        mix(mix(0.32, 0.28, mb), 0.38, tuck) * armChubby * shoulderSlim,\n      );\n      this.attachLocal(arm.shoulderLocal, arm.shoulder);\n      arm.hand.copy(pawTrack.pos);\n",
+  "new": "      // - Active/mouse (tuck=0): slides gently outward along ribcage so stretched arms emerge seamlessly with zero flank poke-through\n      const shoulderSlim = 1 - twPose.torsoSlim * twW * 0.68;\n      const shoulderStretchY = -twPose.torsoStretchY * twW * 0.18;\n      // A lean chest is narrower than the plush one: start reaching arms deeper and lower so the root stays inside\n      const lean = armChubby < 0.6 ? 1 : 0;\n      const rootIn = armChubby * shoulderSlim * (1 - lean * mix(0.45, 0.32, tuck));\n      arm.shoulderLocal.set(\n        arm.s * mix(mix(0.40, 0.42, mb), 0.35, tuck) * rootIn,\n        mix(mix(0.82, 0.80, mb), 0.86, tuck) - 0.12 * lean + shoulderStretchY,\n        mix(mix(0.32, 0.28, mb), 0.38, tuck) * rootIn,\n      );\n      this.attachLocal(arm.shoulderLocal, arm.shoulder);\n      arm.hand.copy(pawTrack.pos);\n"
  },
  {
   "file": "src/catEngine3d.ts",
@@ -557,7 +582,7 @@
  {
   "file": "src/catSkins.ts",
   "old": "  eyeCatchlight?: boolean;\n  eyeCatchlightStyle?: CatEyeCatchlightStyle;\n  eyeEyeliner?: boolean;\n  eyeRimColor?: string;\n  squintColor?: string;\n  squintGlowColor?: string;\n",
-  "new": "  eyeCatchlight?: boolean;\n  eyeCatchlightStyle?: CatEyeCatchlightStyle;\n  eyeEyeliner?: boolean;\n  /** 'almond' = pointed white eyes under a heavy black upper lid. */\n  eyeStyle?: 'almond';\n  /** 'cartoon' = big head on a slim body, drawn with an ink outline in `outlineColor`. */\n  figure?: 'cartoon';\n  eyeRimColor?: string;\n  squintColor?: string;\n  squintGlowColor?: string;\n"
+  "new": "  eyeCatchlight?: boolean;\n  eyeCatchlightStyle?: CatEyeCatchlightStyle;\n  eyeEyeliner?: boolean;\n  /** 'almond' = pointed white eyes under a heavy black upper lid. */\n  eyeStyle?: 'almond';\n  /** 'slim' = lean shorthair build; 'cartoon' = big head on a slim body, drawn with an ink outline in `outlineColor`. */\n  figure?: 'cartoon' | 'slim';\n  eyeRimColor?: string;\n  squintColor?: string;\n  squintGlowColor?: string;\n"
  },
  {
   "file": "src/catSkins.ts",
@@ -616,13 +641,28 @@
  },
  {
   "file": "src/furShader3d.ts",
+  "old": "  calico: number;\n  tuxedo: number;\n  points: number;\n  eyelinerAmt?: number;\n  restCross?: number;\n  lowerSquint?: number;\n",
+  "new": "  calico: number;\n  tuxedo: number;\n  points: number;\n  /** Pale temple colour; turns `siamese` points into a soft sable coat (dark back and mask, light nape and chest). */\n  sable?: string | null;\n  eyelinerAmt?: number;\n  restCross?: number;\n  lowerSquint?: number;\n"
+ },
+ {
+  "file": "src/furShader3d.ts",
+  "old": "        calico: pat === 'calico' ? 1 : 0,\n        tuxedo: pat === 'tuxedo' || pat === 'bicolor' ? 1 : 0,\n        points: pat === 'siamese' || pat === 'bicolor' ? 1 : 0,\n        innerAmt: skin.earInnerColor ? 0.9 : 0,\n        shade: is3D ? 0.86 : 0,\n        paw: parseRgbOrHexColor(skin.pawColor || furHex, '#faf8f2').hex,\n",
+  "new": "        calico: pat === 'calico' ? 1 : 0,\n        tuxedo: pat === 'tuxedo' || pat === 'bicolor' ? 1 : 0,\n        points: pat === 'siamese' || pat === 'bicolor' ? 1 : 0,\n        sable:\n          pat === 'siamese' && skin.foreheadBridgeColor\n            ? parseRgbOrHexColor(skin.foreheadBridgeColor, '#9c6d58').hex\n            : null,\n        innerAmt: skin.earInnerColor ? 0.9 : 0,\n        shade: is3D ? 0.86 : 0,\n        paw: parseRgbOrHexColor(skin.pawColor || furHex, '#faf8f2').hex,\n"
+ },
+ {
+  "file": "src/furShader3d.ts",
   "old": "      uPoints: { value: 0 },\n      uInnerAmt: { value: 0.5 },\n      uShade: { value: 1.0 },\n      uIsDarkFur: { value: 1.0 },\n      uPawColor: { value: new THREE.Color('#151417') },\n      uEarOuter: { value: new THREE.Color('#141315') },\n",
-  "new": "      uPoints: { value: 0 },\n      uInnerAmt: { value: 0.5 },\n      uShade: { value: 1.0 },\n      uInkAmt: { value: 0 },\n      uInk: { value: new THREE.Color('#1e1b1a') },\n      uIsDarkFur: { value: 1.0 },\n      uPawColor: { value: new THREE.Color('#151417') },\n      uEarOuter: { value: new THREE.Color('#141315') },\n"
+  "new": "      uPoints: { value: 0 },\n      uInnerAmt: { value: 0.5 },\n      uShade: { value: 1.0 },\n      uInkAmt: { value: 0 },\n      uSableAmt: { value: 0 },\n      uTemple: { value: new THREE.Color('#9c6d58') },\n      uInk: { value: new THREE.Color('#1e1b1a') },\n      uIsDarkFur: { value: 1.0 },\n      uPawColor: { value: new THREE.Color('#151417') },\n      uEarOuter: { value: new THREE.Color('#141315') },\n"
  },
  {
   "file": "src/furShader3d.ts",
   "old": "\n    const fragmentShader = `\n      uniform vec3 uFur, uLight, uDark, uPatchA, uPatchB, uPoint, uInner, uPawColor, uEarOuter, uEarTip, uArmColor, uTailBase, uTailTip;\n      uniform float uStripes, uMuzzle, uBib, uCalico, uTuxedo, uPoints, uInnerAmt, uShade, uIsDarkFur, uEarOuterAmt, uEarTipAmt, uEarInnerStyle, uArmColorAmt, uTailBaseAmt, uTailTipAmt, uTailStripes, uTailGradient;\n      uniform float uPlushAmt, uPlushSilver, uPlushGhost, uPlushBelly;\n      uniform float uArmOpaque;\n",
-  "new": "\n    const fragmentShader = `\n      uniform vec3 uFur, uLight, uDark, uPatchA, uPatchB, uPoint, uInner, uPawColor, uEarOuter, uEarTip, uArmColor, uTailBase, uTailTip;\n      uniform float uInkAmt;\n      uniform vec3 uInk;\n      uniform float uStripes, uMuzzle, uBib, uCalico, uTuxedo, uPoints, uInnerAmt, uShade, uIsDarkFur, uEarOuterAmt, uEarTipAmt, uEarInnerStyle, uArmColorAmt, uTailBaseAmt, uTailTipAmt, uTailStripes, uTailGradient;\n      uniform float uPlushAmt, uPlushSilver, uPlushGhost, uPlushBelly;\n      uniform float uArmOpaque;\n"
+  "new": "\n    const fragmentShader = `\n      uniform vec3 uFur, uLight, uDark, uPatchA, uPatchB, uPoint, uInner, uPawColor, uEarOuter, uEarTip, uArmColor, uTailBase, uTailTip;\n      uniform float uInkAmt;\n      uniform float uSableAmt;\n      uniform vec3 uTemple;\n      uniform vec3 uInk;\n      uniform float uStripes, uMuzzle, uBib, uCalico, uTuxedo, uPoints, uInnerAmt, uShade, uIsDarkFur, uEarOuterAmt, uEarTipAmt, uEarInnerStyle, uArmColorAmt, uTailBaseAmt, uTailTipAmt, uTailStripes, uTailGradient;\n      uniform float uPlushAmt, uPlushSilver, uPlushGhost, uPlushBelly;\n      uniform float uArmOpaque;\n"
+ },
+ {
+  "file": "src/furShader3d.ts",
+  "old": "            col = mix(col, uPatchA, pa * uCalico);\n            col = mix(col, uPatchB, pb * uCalico);\n            col = mix(col, uPoint, point * uPoints);\n            #ifdef QUADRUPED\n              vec3 qDarkCol = mix(uDark, mix(uDark, uTailTip, uTailTipAmt), vQuadPart.z * uTailStripes);\n              col = mix(col, qDarkCol, dark);\n",
+  "new": "            col = mix(col, uPatchA, pa * uCalico);\n            col = mix(col, uPatchB, pb * uCalico);\n            col = mix(col, uPoint, point * uPoints);\n            #if defined(CAT_BODY) || defined(QUADRUPED)\n              if (uSableAmt > 0.5) {\n                float sTrunk = 1.0;\n                #ifdef QUADRUPED\n                  sTrunk = 1.0 - clamp(vQuadPart.x + vQuadPart.y + vQuadPart.z, 0.0, 1.0);\n                #endif\n                float sFront = smoothstep(-0.05, 0.30, hp.z);\n                float sBack = 1.0 - smoothstep(-0.40, 0.22, p.z);\n                float sFlank = (1.0 - smoothstep(0.75, 1.25, p.y)) * mix(0.35, 0.85, sBack);\n                col = mix(col, uDark, sFlank * sTrunk);\n                float sChest = smoothstep(0.05, 0.50, p.z) * (1.0 - smoothstep(0.10, 0.50, abs(p.x)))\n                             * smoothstep(0.45, 0.95, p.y) * torsoZone;\n                float sNape = (1.0 - sFront) * smoothstep(0.90, 1.35, p.y);\n                float sCrown = smoothstep(0.62, 0.92, hp.y);\n                col = mix(col, uLight, max(max(sChest * 0.55, sNape * 0.75), sCrown * 0.75) * sTrunk);\n                // Dark muzzle and brow line, thin pale fur on the temples between them\n                vec2 sq = vec2(abs(hp.x), hp.y);\n                float sTemple = 1.0 - smoothstep(0.25, 1.0, length((sq - vec2(0.50, 0.60)) / vec2(0.30, 0.26)));\n                col = mix(col, uTemple, sTemple * 0.65 * sFront * headZone);\n                float sMuzzle = 1.0 - smoothstep(0.55, 1.05, length((sq - vec2(0.0, -0.20)) / vec2(0.98, 0.72)));\n                float sBrow = (1.0 - smoothstep(0.08, 0.34, sq.x)) * smoothstep(-0.10, 0.15, hp.y) * (1.0 - smoothstep(0.62, 0.95, hp.y));\n                col = mix(col, uPoint, max(sMuzzle, sBrow * 0.92) * sFront * smoothstep(1.16, 1.34, p.y));\n              }\n            #endif\n            #ifdef QUADRUPED\n              vec3 qDarkCol = mix(uDark, mix(uDark, uTailTip, uTailTipAmt), vQuadPart.z * uTailStripes);\n              col = mix(col, qDarkCol, dark);\n"
  },
  {
   "file": "src/furShader3d.ts",
@@ -633,6 +673,11 @@
   "file": "src/furShader3d.ts",
   "old": "    });\n  }\n\n  public applyPalette(p: FurPalette3D, spots: CatSpot[] = []): void {\n    const setColor = (key: string, hex: string) => {\n      (this.uniforms[key].value as THREE.Color).set(hex);\n",
   "new": "    });\n  }\n\n  /** Ink outline for cartoon figures; null switches it off. */\n  public setInk(color: string | null): void {\n    this.uniforms.uInkAmt.value = color ? 1 : 0;\n    if (color) (this.uniforms.uInk.value as THREE.Color).set(color);\n  }\n\n  public applyPalette(p: FurPalette3D, spots: CatSpot[] = []): void {\n    const setColor = (key: string, hex: string) => {\n      (this.uniforms[key].value as THREE.Color).set(hex);\n"
+ },
+ {
+  "file": "src/furShader3d.ts",
+  "old": "    setColor('uPatchB', p.patchB);\n    setColor('uPoint', p.point);\n    setColor('uInner', p.inner);\n    setColor('uPawColor', p.paw);\n    this.uniforms.uStripes.value = p.stripes;\n    this.uniforms.uMuzzle.value = p.muzzle;\n",
+  "new": "    setColor('uPatchB', p.patchB);\n    setColor('uPoint', p.point);\n    setColor('uInner', p.inner);\n    this.uniforms.uSableAmt.value = p.sable ? 1 : 0;\n    if (p.sable) setColor('uTemple', p.sable);\n    setColor('uPawColor', p.paw);\n    this.uniforms.uStripes.value = p.stripes;\n    this.uniforms.uMuzzle.value = p.muzzle;\n"
  },
  {
   "file": "src/knittingState.ts",
@@ -1288,5 +1333,10 @@
   "file": "src/wardrobeCodec.ts",
   "old": "  const writer = ds.writable.getWriter();\n  const copy = new Uint8Array(input.byteLength);\n  copy.set(input);\n  await writer.write(copy);\n  await writer.close();\n  const ab = await new Response(ds.readable).arrayBuffer();\n  return new Uint8Array(ab);\n}\n",
   "new": "  const writer = ds.writable.getWriter();\n  const copy = new Uint8Array(input.byteLength);\n  copy.set(input);\n  // Not awaited: with nobody reading yet, backpressure would keep write() pending forever\n  void writer.write(copy).catch(() => {});\n  void writer.close().catch(() => {});\n  const ab = await new Response(ds.readable).arrayBuffer();\n  return new Uint8Array(ab);\n}\n"
+ },
+ {
+  "file": "src/wardrobeMain.ts",
+  "old": "  'calico',\n  'tuxedo',\n  'siamese',\n  'dafeiyu',\n  'naiwa',\n]);\n",
+  "new": "  'calico',\n  'tuxedo',\n  'siamese',\n  'burmese',\n  'dafeiyu',\n  'naiwa',\n]);\n"
  }
 ]
