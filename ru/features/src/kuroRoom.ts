@@ -7,6 +7,8 @@ import { emit, listen } from '@tauri-apps/api/event';
 export interface RoomCat {
   hitTestCatZoneAtClientPoint(x: number, y: number): unknown;
   setDeskPeripheralsHidden(hidden: boolean): void;
+  setRestRoomVisible?(visible: boolean): void;
+  updateRestRoom?(angle: number): void;
   triggerSleepDemo(): void;
   triggerKneadDemo(): void;
   triggerHappyDemo(): void;
@@ -69,10 +71,14 @@ export function initKuroRoom(deps: RoomDeps): void {
 
   const setCatResting = (rest: boolean): void => {
     const cat = deps.getCat();
-    if (hiddenCat && hiddenCat !== cat) hiddenCat.setDeskPeripheralsHidden(false);
+    if (hiddenCat && hiddenCat !== cat) {
+      hiddenCat.setDeskPeripheralsHidden(false);
+      hiddenCat.setRestRoomVisible?.(false);
+    }
     hiddenCat = null;
     if (!cat) return;
     cat.setDeskPeripheralsHidden(rest);
+    cat.setRestRoomVisible?.(rest);
     if (rest) {
       hiddenCat = cat;
       window.setTimeout(() => on && deps.getCat()?.triggerSleepDemo(), 1200);
@@ -235,7 +241,12 @@ export function initKuroRoom(deps: RoomDeps): void {
       scanCat();
     }
     if (now > nextAct) act(now);
-    draw(now);
+    const current = deps.getCat();
+    if (current !== hiddenCat) setCatResting(true);
+    const is3d = Boolean(current?.setRestRoomVisible);
+    cv.style.display = is3d ? 'none' : 'block';
+    if (is3d) current?.updateRestRoom?.(angle);
+    else draw(now);
     raf = requestAnimationFrame(frame);
   };
 

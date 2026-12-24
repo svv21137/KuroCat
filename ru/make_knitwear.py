@@ -17,7 +17,7 @@ def git(*a):
 
 changed = [l for l in git('diff', '--name-only', base).splitlines() if l]
 new_files = [l for l in git('ls-files', '--others', '--exclude-standard').splitlines() if l]
-SKIP = ('node_modules', 'dist/')
+SKIP = ('node_modules', 'dist/', 'src/kuroRoom.ts')
 changed = [f for f in changed if not f.startswith(SKIP)]
 new_files = [f for f in new_files if not f.startswith(SKIP)]
 

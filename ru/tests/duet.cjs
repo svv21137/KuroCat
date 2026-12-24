@@ -1,0 +1,22 @@
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const app = path.resolve(process.argv[2]);
+const { buildSync } = require(path.join(app, 'node_modules/esbuild'));
+buildSync({entryPoints:[path.join(app, 'src/piano/pianoRhythm.ts')],bundle:true,platform:'node',format:'cjs',outfile:path.join(__dirname, 'rhythm-check.cjs')});
+const { PianoRhythmEngine } = require('./rhythm-check.cjs');
+const e = Object.create(PianoRhythmEngine.prototype);
+const calls=[];
+e.perf={instrument:'violin',partnerInstrument:'drums',piece:{tempoBpm:120},triggerKey:(m,o)=>calls.push([m,o])};
+e.coop={enabled:true};
+// Isolated chord fixture; no audio is generated.
+const notes=[{midi:60,hand:'L',vel:.7,durSec:.2},{midi:67,hand:'R',vel:.8,durSec:.2}];
+e.fireAudioNotes(notes,'player',1);
+assert.equal(calls.length,1);assert.equal(calls[0][0],67);assert.equal(calls[0][1].instrument,'violin');
+calls.length=0;e.fireAudioNotes(notes,'player',1,true);
+assert.equal(calls.length,2);assert(calls.every(x=>x[1].instrument==='drums'));
+calls.length=0;e.perf.instrument='piano';e.perf.partnerInstrument='piano';e.fireAudioNotes(notes,'player',1);
+assert.equal(calls.length,2);assert(calls.every(x=>x[1].instrument==='piano'));
+calls.length=0;e.coop=null;e.perf.instrument='violin';e.perf.partnerInstrument='drums';e.fireAudioNotes(notes,'player',1);
+assert(calls.every(x=>x[1].instrument==='drums'));
+console.log('PASS: local/remote instrument routing, violin chord reduction, piano preserved, solo partner');
+require('node:fs').unlinkSync(require('node:path').join(__dirname, 'rhythm-check.cjs'));
